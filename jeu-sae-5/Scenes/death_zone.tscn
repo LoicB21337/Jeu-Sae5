@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://bqprjda0eipd4" path="res://Scripts/death_zone.gd" id="1_0d2dr"]
 
 [node name="death_zone" type="Area2D" unique_id=531814932]
+collision_layer = 0
+collision_mask = 4
 script = ExtResource("1_0d2dr")
 
 [node name="Timer" type="Timer" parent="." unique_id=2102058952]

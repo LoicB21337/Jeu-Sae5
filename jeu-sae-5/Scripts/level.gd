@@ -14,6 +14,8 @@ var flags: Array = []
 
 const LEVELS := [
 	["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
+	["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
+	["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"]
 ]
 
 var present_world: Node
@@ -24,11 +26,7 @@ var past_id := 0
 
 
 func _ready() -> void:
-	present.world_2d = World2D.new()
-	past.world_2d = World2D.new()
 	add_to_group("level")
-	present_container.visible = false
-	past_container.visible = false
 	load_level(0)
 
 	if multiplayer.is_server():
@@ -40,12 +38,25 @@ func _ready() -> void:
 	else:
 		_request_flags.rpc_id(1)
 
+
 func show_viewport(vp: Viewport) -> void:
 	present_container.visible = (vp == present)
 	past_container.visible = (vp == past)
 
 
+func reset_level():
+	for child in present.get_children():
+		present.remove_child(child)
+	for child in past.get_children():
+		past.remove_child(child)
+	present.world_2d = World2D.new()
+	past.world_2d = World2D.new()
+	present_container.visible = false
+	past_container.visible = false
+
+
 func load_level(level: int) -> void:
+	reset_level()
 	var paths: Array = LEVELS[level]
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")

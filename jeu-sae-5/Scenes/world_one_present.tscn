@@ -22,8 +22,6 @@ player_scene = ExtResource("8_player_present")
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_i8bpa")]
 position = Vector2(246, 80)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=546670439]
 shape = SubResource("WorldBoundaryShape2D_wlaev")
@@ -75,4 +73,3 @@ flagID = "end_portal_present"
 [connection signal="update" from="." to="end_portal" method="switch_portal"]
 [connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
-[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]

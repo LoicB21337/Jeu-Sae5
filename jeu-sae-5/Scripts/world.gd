@@ -20,9 +20,12 @@ signal update(flag: String)
 func _enter_tree() -> void:
 	# Spawn personnalisé : le serveur et les clients exécutent `_create_player`
 	# avec le même id, ce qui garantit une autorité identique des deux côtés.
-	var spawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
-	if spawner:
-		spawner.spawn_function = _create_player
+	var playerSpawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
+	if playerSpawner:
+		playerSpawner.spawn_function = _create_player
+	var cubeSpawner := get_node_or_null("CubeSpawner") as MultiplayerSpawner
+	if cubeSpawner:
+		cubeSpawner.spawn_function = _spawn_cube
 
 
 func _ready() -> void:

@@ -25,8 +25,6 @@ tile_set = ExtResource("9_14t5m")
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_soqje")]
 position = Vector2(244, 50)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1308315739]
 shape = SubResource("WorldBoundaryShape2D_f4j70")
@@ -76,4 +74,3 @@ flagID = "end_portal_past"
 [connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
-[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
