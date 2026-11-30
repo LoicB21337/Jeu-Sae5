@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://em6klwtgi2bu"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Script" uid="uid://dqbnk21uhcwbw" path="res://Scripts/waiting_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
+
+[node name="waiting_menu" type="Control" unique_id=1774486646]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=735291919]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="Center" type="VBoxContainer" parent="." unique_id=59545155]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="InfoPanel" type="PanelContainer" parent="Center" unique_id=1530291604]
+custom_minimum_size = Vector2(560, 130)
+layout_mode = 2
+
+[node name="InfoBox" type="VBoxContainer" parent="Center/InfoPanel" unique_id=1798599860]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/InfoPanel/InfoBox" unique_id=1144329406]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 48
+text = "En attente de joueurs"
+horizontal_alignment = 1
+
+[node name="RoomCode" type="Label" parent="Center/InfoPanel/InfoBox" unique_id=1638094219]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Code de salle : ----"
+horizontal_alignment = 1
+
+[node name="Players" type="HBoxContainer" parent="Center" unique_id=457245581]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Host" type="PanelContainer" parent="Center/Players" unique_id=1965666060]
+custom_minimum_size = Vector2(280, 180)
+layout_mode = 2
+
+[node name="HostBox" type="VBoxContainer" parent="Center/Players/Host" unique_id=1670097343]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HostTitle" type="Label" parent="Center/Players/Host/HostBox" unique_id=1383445507]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Hôte"
+horizontal_alignment = 1
+
+[node name="HostStatus" type="Label" parent="Center/Players/Host/HostBox" unique_id=834658438]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+text = "Connecté"
+horizontal_alignment = 1
+
+[node name="Guest" type="PanelContainer" parent="Center/Players" unique_id=474532200]
+custom_minimum_size = Vector2(280, 180)
+layout_mode = 2
+
+[node name="GuestBox" type="VBoxContainer" parent="Center/Players/Guest" unique_id=683204579]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="GuestTitle" type="Label" parent="Center/Players/Guest/GuestBox" unique_id=634350980]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Invité"
+horizontal_alignment = 1
+
+[node name="GuestStatus" type="Label" parent="Center/Players/Guest/GuestBox" unique_id=928286456]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+text = "En attente…"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center" unique_id=55808760]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ChooseLevel" type="Button" parent="Center/Buttons" unique_id=175857335]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+disabled = true
+text = "Choisir un niveau"
+
+[node name="Quit" type="Button" parent="Center/Buttons" unique_id=623540465]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Quitter"
+
+[connection signal="pressed" from="Center/Buttons/ChooseLevel" to="." method="_on_choose_level_pressed"]
+[connection signal="pressed" from="Center/Buttons/Quit" to="." method="_on_quit_pressed"]
