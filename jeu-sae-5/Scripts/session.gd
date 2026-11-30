@@ -10,7 +10,7 @@ extends Node
 # main_menu.gd l'écrit, pause_menu.gd l'affiche pour le bouton "Copier".
 var room_code: String
 
-# Monde choisi dans la barre du haut (0 = Monde 1, 1 = Monde 2).
+# Monde choisi dans la barre du haut (0 = Monde 1, 1 = Monde 2, 2 = Monde 3).
 # Écrit par le bouton Lancer, lu par level.gd au démarrage.
 var selected_world: int = 0
 
@@ -19,7 +19,7 @@ var selected_world: int = 0
 var selected_level: int = 0
 
 # Progression en mémoire pour l'instant (à sauvegarder côté serveur plus tard).
-const WORLD_COUNT := 2
+const WORLD_COUNT := 3
 
 # Nombre de cartes par monde : sert de référence pour la progression.
 const LEVELS_PER_WORLD := 6
@@ -28,6 +28,7 @@ const LEVELS_PER_WORLD := 6
 var completed: Dictionary = {
 	0: [false, false, false, false, false, false],
 	1: [false, false, false, false, false, false],
+	2: [false, false, false, false, false, false],
 }
 
 

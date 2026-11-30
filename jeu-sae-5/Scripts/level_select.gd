@@ -3,7 +3,7 @@ extends Control
 # et le confie à Session avant d'ouvrir level.tscn.
 
 # Noms des mondes affichés dans le message d'aide du bas.
-const WORLD_NAMES := ["Monde 1", "Monde 2"]
+const WORLD_NAMES := ["Monde 1", "Monde 2", "Monde 3"]
 
 # Miniatures provisoires : remplace les chemins par tes vraies captures de niveaux.
 # Un chemin par case de la grille (6 cases = 6 niveaux).
@@ -22,9 +22,10 @@ var current_world: int = 0
 # Case actuellement sélectionnée dans la grille (0 à 5).
 var current_level: int = 0
 
-# Les deux boutons de la barre des mondes.
+# Les trois boutons de la barre des mondes.
 @onready var world1: Button = $Main/WorldBar/WorldTabs/World1
 @onready var world2: Button = $Main/WorldBar/WorldTabs/World2
+@onready var world3: Button = $Main/WorldBar/WorldTabs/World3
 
 # Les 6 cartes de la grille, dans l'ordre (ligne 1 puis ligne 2).
 @onready var level_buttons: Array[TextureButton] = [
@@ -58,6 +59,7 @@ func _ready() -> void:
 	# Cliquer un onglet change de monde et revient au niveau 1.
 	world1.pressed.connect(func(): select_world(0))
 	world2.pressed.connect(func(): select_world(1))
+	world3.pressed.connect(func(): select_world(2))
 
 	for i in level_buttons.size():
 		var index: int = i  # Copie de i : sinon les 6 lambdas partageraient la dernière valeur.
@@ -90,9 +92,14 @@ func refresh() -> void:
 	world2.disabled = not world2_open
 	world2.text = "Monde 2" if world2_open else "Monde 2 (verr.)"
 
+	var world3_open: bool = Session.is_world_unlocked(2)  # Demande la règle à Session.
+	world3.disabled = not world3_open
+	world3.text = "Monde 3" if world3_open else "Monde 3 (verr.)"
+
 	# L'onglet actif est blanc, l'autre est grisé.
 	world1.modulate = Color.WHITE if current_world == 0 else Color(0.6, 0.6, 0.6)
 	world2.modulate = Color.WHITE if current_world == 1 else Color(0.6, 0.6, 0.6)
+	world3.modulate = Color.WHITE if current_world == 2 else Color(0.6, 0.6, 0.6)
 
 	for i in level_buttons.size():
 		var open: bool = Session.is_level_unlocked(current_world, i)  # Cette case est-elle débloquée ?
