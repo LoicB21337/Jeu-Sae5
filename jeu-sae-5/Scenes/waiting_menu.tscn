@@ -129,4 +129,4 @@ theme_override_font_sizes/font_size = 28
 text = "Quitter"
 
 [connection signal="pressed" from="Center/Buttons/ChooseLevel" to="." method="_on_choose_level_pressed"]
-[connection signal="pressed" from="Center/Buttons/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Center/Buttons/Quit" to="." method="_on_back_pressed"]

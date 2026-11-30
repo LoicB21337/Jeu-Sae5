@@ -52,5 +52,5 @@ func _on_choose_level_pressed() -> void:
 	get_tree().change_scene_to_file(SELECTION_SCENE)
 
 
-func _on_quit_pressed() -> void:
+func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
