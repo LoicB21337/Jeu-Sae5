@@ -121,22 +121,30 @@ theme_override_font_sizes/font_size = 24
 button_pressed = true
 text = "Plein écran"
 
-[node name="BrightnessRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen" unique_id=1767362430]
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen"]
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="BrightnessLabel" type="Label" parent="Center/Panel/Main/Content/Screen/BrightnessRow" unique_id=1011330241]
+[node name="ResolutionLabel" type="Label" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 22
-text = "Luminosité"
+text = "Résolution"
 
-[node name="Brightness" type="HSlider" parent="Center/Panel/Main/Content/Screen/BrightnessRow" unique_id=1763938666]
-custom_minimum_size = Vector2(320, 32)
+[node name="Resolution" type="OptionButton" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
+custom_minimum_size = Vector2(320, 40)
 layout_mode = 2
-value = 80.0
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+selected = 0
+item/0/text = "1280 x 720"
+item/0/value = Vector2i(1280, 720)
+item/1/text = "1600 x 900"
+item/1/value = Vector2i(1600, 900)
+item/2/text = "1920 x 1080"
+item/2/value = Vector2i(1920, 1080)
 
 [node name="Audio" type="VBoxContainer" parent="Center/Panel/Main/Content" unique_id=1742242962]
 visible = false
@@ -210,3 +218,5 @@ theme_override_font_sizes/font_size = 28
 text = "Retour"
 
 [connection signal="pressed" from="Center/Back" to="." method="_on_back_pressed"]
+[connection signal="item_selected" from="Center/Panel/Main/Content/Screen/ResolutionRow/Resolution" to="." method="_on_resolution_selected"]
+[connection signal="toggled" from="Center/Panel/Main/Content/Screen/Fullscreen" to="." method="_on_fullscreen_toggled"]
