@@ -1,6 +1,7 @@
 extends Control
 
 const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
+const SETTINGS_SCENE := "res://Scenes/settings_menu.tscn"
 
 @onready var play: Button = $HBoxContainer/VBoxContainer/play
 @onready var join: Button = $HBoxContainer/VBoxContainer/join
@@ -73,6 +74,10 @@ func _set_busy(busy: bool, message: String) -> void:
 	play.disabled = busy
 	join.disabled = busy
 	status.text = message
+
+
+func _on_setting_pressed() -> void:
+	get_tree().change_scene_to_file(SETTINGS_SCENE)
 
 
 func _on_quit_pressed() -> void:

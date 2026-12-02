@@ -1,0 +1,222 @@
+[gd_scene format=3 uid="uid://bxy0kwxdkm5bu"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Script" uid="uid://bysaharlrnt84" path="res://Scripts/settings_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0.06, 0.07, 0.12, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.74, 0.62, 0.55)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+
+[node name="settings_menu" type="Control" unique_id=2118972510]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1148450320]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="Center" type="VBoxContainer" parent="." unique_id=1557014821]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Title" type="Label" parent="Center" unique_id=1588574206]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 56
+text = "Options"
+horizontal_alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1147930664]
+custom_minimum_size = Vector2(640, 450)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Main" type="VBoxContainer" parent="Center/Panel" unique_id=593698142]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TabsBar" type="HBoxContainer" parent="Center/Panel/Main" unique_id=530107113]
+layout_mode = 2
+alignment = 1
+
+[node name="Tabs" type="HBoxContainer" parent="Center/Panel/Main/TabsBar" unique_id=1491794414]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Screen" type="Button" parent="Center/Panel/Main/TabsBar/Tabs" unique_id=1523585795]
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Écran"
+
+[node name="Audio" type="Button" parent="Center/Panel/Main/TabsBar/Tabs" unique_id=1681248656]
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Audio"
+
+[node name="Controls" type="Button" parent="Center/Panel/Main/TabsBar/Tabs" unique_id=49989661]
+custom_minimum_size = Vector2(190, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Commandes"
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Main" unique_id=1481931924]
+custom_minimum_size = Vector2(560, 260)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Screen" type="VBoxContainer" parent="Center/Panel/Main/Content" unique_id=1592699665]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Panel/Main/Content/Screen" unique_id=2083734018]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+button_pressed = true
+text = "Plein écran"
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ResolutionLabel" type="Label" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 22
+text = "Résolution"
+
+[node name="Resolution" type="OptionButton" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+selected = 0
+item/0/text = "1280 x 720"
+item/0/value = Vector2i(1280, 720)
+item/1/text = "1600 x 900"
+item/1/value = Vector2i(1600, 900)
+item/2/text = "1920 x 1080"
+item/2/value = Vector2i(1920, 1080)
+
+[node name="Audio" type="VBoxContainer" parent="Center/Panel/Main/Content" unique_id=1742242962]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="MusicRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Audio" unique_id=1048541409]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Main/Content/Audio/MusicRow" unique_id=1210318464]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 22
+text = "Musique"
+
+[node name="MusicVolume" type="HSlider" parent="Center/Panel/Main/Content/Audio/MusicRow" unique_id=1282127912]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+value = 80.0
+
+[node name="SfxRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Audio" unique_id=599029191]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Main/Content/Audio/SfxRow" unique_id=1090662683]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 22
+text = "Effets"
+
+[node name="SfxVolume" type="HSlider" parent="Center/Panel/Main/Content/Audio/SfxRow" unique_id=2074679643]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+value = 80.0
+
+[node name="Controls" type="VBoxContainer" parent="Center/Panel/Main/Content" unique_id=106229910]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="ControlsTitle" type="Label" parent="Center/Panel/Main/Content/Controls" unique_id=175096816]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Commandes"
+horizontal_alignment = 1
+
+[node name="ControlsText" type="Label" parent="Center/Panel/Main/Content/Controls" unique_id=2048131173]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+text = "Flèches / manette : déplacement
+Espace / A : saut
+E / B : interaction
+Échap / Start : pause"
+horizontal_alignment = 1
+
+[node name="Back" type="Button" parent="Center" unique_id=1098276653]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Retour"
+
+[connection signal="pressed" from="Center/Back" to="." method="_on_back_pressed"]
+[connection signal="item_selected" from="Center/Panel/Main/Content/Screen/ResolutionRow/Resolution" to="." method="_on_resolution_selected"]
+[connection signal="toggled" from="Center/Panel/Main/Content/Screen/Fullscreen" to="." method="_on_fullscreen_toggled"]
