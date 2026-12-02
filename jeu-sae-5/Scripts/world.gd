@@ -7,8 +7,12 @@ const CUBE_SCENE := preload("uid://b4fqnb8sicky2")
 
 ## Scène du joueur propre à ce monde (passé ou présent).
 @export var player_scene: PackedScene
+@export var next_level :int = 0
 
-@onready var players: Node = $Players
+var finished := false
+var count_finished := 0
+
+@onready var players: Node = $start_portal
 @onready var cubes: Node2D = $Cubes
 @onready var player_spawner: MultiplayerSpawner = $PlayerSpawner
 
@@ -84,3 +88,13 @@ func _send_add_flag(flag):
 
 func _send_remove_flag(flag: String):
 	remove_flag.emit(flag)
+
+
+func _on_level_finished() -> void:
+	finished = true
+
+func get_finished():
+	return finished
+
+func get_next_level():
+	return next_level

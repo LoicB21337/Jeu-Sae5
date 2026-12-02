@@ -94,8 +94,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0gvi6"]
-radius = 9.0
-height = 24.0
+radius = 2.0
+height = 6.0
 
 [node name="end_portal" type="Area2D" unique_id=757848752]
 collision_layer = 0
