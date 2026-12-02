@@ -5,15 +5,11 @@ extends Control
 # Noms des mondes affichés dans le message d'aide du bas.
 const WORLD_NAMES := ["Monde 1", "Monde 2", "Monde 3"]
 
-# Miniatures provisoires : remplace les chemins par tes vraies captures de niveaux.
-# Un chemin par case de la grille (6 cases = 6 niveaux).
-const LEVEL_TEXTURES := [
-	"res://Assets/bg1/bg1arbres.png",
-	"res://Assets/bg1/bg1arbres.png",
-	"res://Assets/bg1/bg1arbres.png",
-	"res://Assets/bg1/bg1arbres.png",
-	"res://Assets/bg1/bg1arbres.png",
-	"res://Assets/bg1/bg1arbres.png",
+# Fond affiché derrière la grille selon le monde sélectionné.
+const WORLD_BACKGROUNDS := [
+	preload("res://Assets/background_world1.png"),
+	preload("res://Assets/background_world2.png"),
+	preload("res://Assets/bg1/bg1montagnes.png"),
 ]
 
 # Onglet actuellement actif dans la barre du haut (0 ou 1).
@@ -22,13 +18,26 @@ var current_world: int = 0
 # Case actuellement sélectionnée dans la grille (0 à 5).
 var current_level: int = 0
 
+# Couleurs des boîtes de niveaux (identiques au panneau des options).
+const CARD_BG := Color(0.06, 0.07, 0.12, 0.8)
+const CARD_BG_SELECTED := Color(0.14, 0.16, 0.26, 0.92)
+const CARD_BORDER := Color(0.78, 0.74, 0.62, 0.45)
+const CARD_BORDER_SELECTED := Color(1, 0.92, 0.65, 1)
+
+# Fond affiché derrière la grille.
+@onready var background: TextureRect = $Background
+
 # Les trois boutons de la barre des mondes.
 @onready var world1: Button = $Main/WorldBar/WorldTabs/World1
 @onready var world2: Button = $Main/WorldBar/WorldTabs/World2
 @onready var world3: Button = $Main/WorldBar/WorldTabs/World3
 
+# Petits cadenas affichés sur les mondes encore verrouillés.
+@onready var world2_lock: TextureRect = $Main/WorldBar/WorldTabs/World2/Lock
+@onready var world3_lock: TextureRect = $Main/WorldBar/WorldTabs/World3/Lock
+
 # Les 6 cartes de la grille, dans l'ordre (ligne 1 puis ligne 2).
-@onready var level_buttons: Array[TextureButton] = [
+@onready var level_buttons: Array[Button] = [
 	$Main/GridCenter/Grid/Level1,
 	$Main/GridCenter/Grid/Level2,
 	$Main/GridCenter/Grid/Level3,
@@ -37,15 +46,18 @@ var current_level: int = 0
 	$Main/GridCenter/Grid/Level6,
 ]
 
-# Les textes "Niveau X" affichés à l'intérieur des cartes.
-@onready var level_labels: Array[Label] = [
-	$Main/GridCenter/Grid/Level1/Label,
-	$Main/GridCenter/Grid/Level2/Label,
-	$Main/GridCenter/Grid/Level3/Label,
-	$Main/GridCenter/Grid/Level4/Label,
-	$Main/GridCenter/Grid/Level5/Label,
-	$Main/GridCenter/Grid/Level6/Label,
+# Cadenas affichés sur les niveaux encore verrouillés.
+@onready var level_locks: Array[TextureRect] = [
+	$Main/GridCenter/Grid/Level1/Lock,
+	$Main/GridCenter/Grid/Level2/Lock,
+	$Main/GridCenter/Grid/Level3/Lock,
+	$Main/GridCenter/Grid/Level4/Lock,
+	$Main/GridCenter/Grid/Level5/Lock,
+	$Main/GridCenter/Grid/Level6/Lock,
 ]
+
+# Styles dupliqués par carte : permet de changer la bordure de la carte choisie.
+var card_styles: Array[StyleBoxFlat] = []
 
 # Message d'aide en bas de l'écran (verrous, instruction...).
 @onready var hint: Label = $Main/Bottom/Hint
@@ -64,7 +76,11 @@ func _ready() -> void:
 	for i in level_buttons.size():
 		var index: int = i  # Copie de i : sinon les 6 lambdas partageraient la dernière valeur.
 		level_buttons[i].pressed.connect(func(): select_level(index))
-		level_buttons[i].texture_normal = load(LEVEL_TEXTURES[i])
+
+		# Chaque carte reçoit sa propre copie du style pour pouvoir la surligner.
+		var style := level_buttons[i].get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		level_buttons[i].add_theme_stylebox_override("normal", style)
+		card_styles.append(style)
 
 	launch.pressed.connect(on_launch_pressed)
 	$Main/Bottom/Back.pressed.connect(on_back_pressed)
@@ -88,13 +104,15 @@ func select_level(level: int) -> void:
 
 # Redessine tout l'écran : verrous, couleurs, textes et bouton Lancer.
 func refresh() -> void:
+	background.texture = WORLD_BACKGROUNDS[current_world]
+
 	var world2_open: bool = Session.is_world_unlocked(1)  # Demande la règle à Session.
 	world2.disabled = not world2_open
-	world2.text = "Monde 2" if world2_open else "Monde 2 (verr.)"
+	world2_lock.visible = not world2_open
 
 	var world3_open: bool = Session.is_world_unlocked(2)  # Demande la règle à Session.
 	world3.disabled = not world3_open
-	world3.text = "Monde 3" if world3_open else "Monde 3 (verr.)"
+	world3_lock.visible = not world3_open
 
 	# L'onglet actif est blanc, l'autre est grisé.
 	world1.modulate = Color.WHITE if current_world == 0 else Color(0.6, 0.6, 0.6)
@@ -103,17 +121,17 @@ func refresh() -> void:
 
 	for i in level_buttons.size():
 		var open: bool = Session.is_level_unlocked(current_world, i)  # Cette case est-elle débloquée ?
-		var button: TextureButton = level_buttons[i]  # La carte en cours de mise à jour.
+		var button: Button = level_buttons[i]  # La carte en cours de mise à jour.
 
 		button.disabled = not open
-		if i == current_level:
-			button.modulate = Color.WHITE  # Carte choisie.
-		elif open:
-			button.modulate = Color(0.78, 0.78, 0.78)  # Carte disponible.
-		else:
-			button.modulate = Color(0.38, 0.38, 0.38)  # Carte verrouillée.
+		button.text = "Niveau %d" % (i + 1)
+		level_locks[i].visible = not open
+		button.modulate = Color.WHITE
 
-		level_labels[i].text = "Niveau %d" % (i + 1) if open else "Niveau %d (verr.)" % (i + 1)
+		# La carte choisie a une bordure dorée et un fond un peu plus clair.
+		var selected: bool = i == current_level
+		card_styles[i].border_color = CARD_BORDER_SELECTED if selected else CARD_BORDER
+		card_styles[i].bg_color = CARD_BG_SELECTED if selected else CARD_BG
 
 	launch.disabled = not Session.is_level_unlocked(current_world, current_level)
 

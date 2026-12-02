@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://be4ywbxsl122q" path="res://Scripts/level_select.gd" id="1_lx4vd"]
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="3_72w8f"]
-[ext_resource type="Texture2D" uid="uid://bwkorpanpmsfs" path="res://Assets/bg1/bg1montagnes.png" id="5_montagnes"]
-[ext_resource type="Texture2D" uid="uid://53bap2rdkbo8" path="res://Assets/bg1/bg1arbres.png" id="6_arbres"]
+[ext_resource type="Texture2D" uid="uid://bkqvvof37qt7" path="res://Assets/background_world1.png" id="7_fond1"]
+[ext_resource type="Texture2D" uid="uid://b52jdx13al28j" path="res://Assets/lock.png" id="9_lock"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
 content_margin_left = 12.0
@@ -15,6 +15,76 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_normal"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.06, 0.07, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.74, 0.62, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_pressed"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.14, 0.16, 0.26, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.65, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_hover"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1, 0.12, 0.2, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.85, 0.55, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_disabled"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.04, 0.045, 0.07, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.38, 0.34, 0.3)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card_focus"]
 
 [node name="LevelSelect" type="Control" unique_id=1722480237]
 layout_mode = 3
@@ -32,7 +102,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("5_montagnes")
+texture = ExtResource("7_fond1")
 expand_mode = 5
 stretch_mode = 6
 
@@ -74,6 +144,21 @@ theme_override_fonts/font = ExtResource("3_72w8f")
 theme_override_font_sizes/font_size = 28
 text = "Monde 2"
 
+[node name="Lock" type="TextureRect" parent="Main/WorldBar/WorldTabs/World2" unique_id=667453226]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="World3" type="Button" parent="Main/WorldBar/WorldTabs" unique_id=1087515115]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
@@ -81,6 +166,21 @@ size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3_72w8f")
 theme_override_font_sizes/font_size = 28
 text = "Monde 3"
+
+[node name="Lock" type="TextureRect" parent="Main/WorldBar/WorldTabs/World3" unique_id=120984666]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="GridCenter" type="CenterContainer" parent="Main" unique_id=179458629]
 layout_mode = 2
@@ -92,155 +192,221 @@ theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 20
 columns = 3
 
-[node name="Level1" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=1607454667]
+[node name="Level1" type="Button" parent="Main/GridCenter/Grid" unique_id=1607454667]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level1" unique_id=1726085000]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 1"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Level2" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=504004708]
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level1" unique_id=906512893]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level2" type="Button" parent="Main/GridCenter/Grid" unique_id=504004708]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level2" unique_id=1900859949]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 2"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Level3" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=2032686970]
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level2" unique_id=1256364675]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level3" type="Button" parent="Main/GridCenter/Grid" unique_id=2032686970]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level3" unique_id=1491615091]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 3"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Level4" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=1858331903]
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level3" unique_id=1739527195]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level4" type="Button" parent="Main/GridCenter/Grid" unique_id=1858331903]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level4" unique_id=956294830]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 4"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Level5" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=728024561]
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level4" unique_id=954781732]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level5" type="Button" parent="Main/GridCenter/Grid" unique_id=728024561]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level5" unique_id=447548025]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 5"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Level6" type="TextureButton" parent="Main/GridCenter/Grid" unique_id=1611307410]
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level5" unique_id=305307421]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level6" type="Button" parent="Main/GridCenter/Grid" unique_id=1611307410]
 custom_minimum_size = Vector2(200, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-texture_normal = ExtResource("6_arbres")
-ignore_texture_size = true
-stretch_mode = 6
-
-[node name="Label" type="Label" parent="Main/GridCenter/Grid/Level6" unique_id=741689252]
-custom_minimum_size = Vector2(200, 34)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -34.0
-grow_horizontal = 2
-grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_72w8f")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_disabled")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card_focus")
 text = "Niveau 6"
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Lock" type="TextureRect" parent="Main/GridCenter/Grid/Level6" unique_id=1308668310]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -57.0
+offset_right = 71.0
+offset_bottom = 57.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lock")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Bottom" type="HBoxContainer" parent="Main" unique_id=45205369]
 custom_minimum_size = Vector2(0, 60)
