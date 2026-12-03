@@ -53,4 +53,8 @@ func _on_choose_level_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
+	# On quitte la salle : sinon la connexion reste active en arrière-plan.
+	if multiplayer.has_multiplayer_peer():
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
 	get_tree().change_scene_to_file(MENU_SCENE)
