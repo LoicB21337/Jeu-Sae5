@@ -56,8 +56,8 @@ func _connect_enet(host: String, port: int) -> void:
 
 
 func _on_connected() -> void:
-	# A CHANGER !!!!
-	get_tree().change_scene_to_file("res://Scenes/level.tscn")
+	# Le lobby est rejoint : on attend le second joueur avant la sélection.
+	get_tree().change_scene_to_file("res://Scenes/waiting_menu.tscn")
 
 
 func _on_failed() -> void:
