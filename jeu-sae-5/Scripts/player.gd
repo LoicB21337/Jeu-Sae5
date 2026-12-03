@@ -10,6 +10,7 @@ class_name Player
 const PUSH_FORCE = 20
 const MIN_PUSH_FORCE = 15
 var paused := false
+var locked := false
 
 signal interact(player: CharacterBody2D)
 signal stop_interact(player: CharacterBody2D)
@@ -24,13 +25,17 @@ signal stop_interact(player: CharacterBody2D)
 func _ready() -> void:
 	sync_position = position
 	if is_multiplayer_authority():
-		camera.make_current()
-		get_tree().call_group("level", "show_viewport", get_viewport())
+		refresh_camera.call_deferred()
 		finite_state_machine.process_mode = Node.PROCESS_MODE_INHERIT
 	else:
 		camera.enabled = false
 		finite_state_machine.process_mode = Node.PROCESS_MODE_DISABLED
 
+func refresh_camera() -> void:
+	if not is_multiplayer_authority():
+		return
+	camera.enabled = true
+	camera.make_current()
 
 func can_climb() -> bool:
 	return current_ladder() != null
@@ -72,7 +77,7 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
-	if paused:
+	if paused or locked:
 		sync_position = position
 		return
 	

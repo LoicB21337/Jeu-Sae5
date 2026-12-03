@@ -17,13 +17,12 @@
 [node name="level_one_present" type="Node2D" unique_id=2129900378]
 script = ExtResource("1_8g7kl")
 player_scene = ExtResource("8_player_present")
+next_level = 1
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("3_m61hb")]
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_i8bpa")]
 position = Vector2(246, 80)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=546670439]
 shape = SubResource("WorldBoundaryShape2D_wlaev")
@@ -44,12 +43,12 @@ _spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
 spawn_path = NodePath("../Cubes")
 spawn_limit = 1
 
-[node name="Players" parent="." unique_id=595913575 instance=ExtResource("12_6wiwi")]
+[node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("12_6wiwi")]
 position = Vector2(-8, -36)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=258679101]
 _spawnable_scenes = PackedStringArray("uid://r82ijdqn1e16")
-spawn_path = NodePath("../Players")
+spawn_path = NodePath("../start_portal")
 spawn_limit = 1
 
 [node name="switching_platform" parent="." unique_id=833795462 instance=ExtResource("5_mkfap")]
@@ -75,4 +74,4 @@ flagID = "end_portal_present"
 [connection signal="update" from="." to="end_portal" method="switch_portal"]
 [connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
-[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]

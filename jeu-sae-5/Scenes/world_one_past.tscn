@@ -16,6 +16,7 @@
 [node name="level_one_past" type="Node2D" unique_id=592579540]
 script = ExtResource("1_sl40w")
 player_scene = ExtResource("7_player_past")
+next_level = 1
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("3_7mnfu")]
 
@@ -25,8 +26,6 @@ tile_set = ExtResource("9_14t5m")
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_soqje")]
 position = Vector2(244, 50)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1308315739]
 shape = SubResource("WorldBoundaryShape2D_f4j70")
@@ -39,12 +38,12 @@ _spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
 spawn_path = NodePath("../Cubes")
 spawn_limit = 1
 
-[node name="Players" parent="." unique_id=595913575 instance=ExtResource("11_iwamc")]
+[node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("11_iwamc")]
 position = Vector2(-8, -38)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=710090172]
 _spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
-spawn_path = NodePath("../Players")
+spawn_path = NodePath("../start_portal")
 spawn_limit = 1
 
 [node name="bouton_apparition_bloc" parent="." unique_id=482481269 instance=ExtResource("4_sl40w")]
@@ -76,4 +75,4 @@ flagID = "end_portal_past"
 [connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
-[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]

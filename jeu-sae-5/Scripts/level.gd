@@ -1,6 +1,8 @@
 extends Control
 class_name Level
 
+enum Side {NONE, PRESENT, PAST}
+
 @onready var present: SubViewport = $presentContainer/present
 @onready var past: SubViewport = $pastContainer/past
 @onready var present_container: SubViewportContainer = $presentContainer
@@ -11,9 +13,15 @@ signal flag_added(flag: String)
 signal flag_removed(flag: String)
 # Autoritaire sur le serveur, miroir local sur les clients.
 var flags: Array = []
+var loading := false
+var shown_side: Level.Side = Side.NONE
+# Dernier joueur local dont on a sélectionné la caméra.
+var _camera_player: Player = null
 
 const LEVELS := [
 	["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
+	["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
+	["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"]
 ]
 
 var present_world: Node
@@ -24,11 +32,6 @@ var past_id := 0
 
 
 func _ready() -> void:
-	present.world_2d = World2D.new()
-	past.world_2d = World2D.new()
-	add_to_group("level")
-	present_container.visible = false
-	past_container.visible = false
 	load_level(0)
 
 	if multiplayer.is_server():
@@ -40,12 +43,24 @@ func _ready() -> void:
 	else:
 		_request_flags.rpc_id(1)
 
-func show_viewport(vp: Viewport) -> void:
-	present_container.visible = (vp == present)
-	past_container.visible = (vp == past)
+
+func reset_level():
+	flags.clear()
+	for child in present.get_children():
+		present.remove_child(child)
+		child.queue_free()
+	for child in past.get_children():
+		past.remove_child(child)
+		child.queue_free()
+	present.world_2d = World2D.new()
+	past.world_2d = World2D.new()
+	present_world = null
+	past_world = null
+	_camera_player = null
 
 
 func load_level(level: int) -> void:
+	reset_level()
 	var paths: Array = LEVELS[level]
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")
@@ -58,7 +73,7 @@ func load_level(level: int) -> void:
 	flag_changed.connect(present_world._on_flag_changed)
 	present_world.connect("add_flag", _add_flag)
 	present_world.connect("remove_flag", _remove_flag)
-	
+	_update_viewports()
 
 
 func _add_world(path: String, node_name: String) -> Node:
@@ -69,6 +84,52 @@ func _add_world(path: String, node_name: String) -> Node:
 	else:
 		present.add_child(world)
 	return world
+
+
+func _local_player() -> Player:
+	if not multiplayer.has_multiplayer_peer():
+		return null
+	for world in [present_world, past_world]:
+		if world == null:
+			continue
+		var portal: Node = world.get_node_or_null("start_portal")
+		if portal == null:
+			continue
+		for c in portal.get_children():
+			if c is Player and c.is_multiplayer_authority():
+				return c as Player
+	return null
+
+
+func _local_side() -> Level.Side:
+	var player := _local_player()
+	if player == null:
+		return Side.NONE
+	var portal := player.get_parent()
+	if portal == null:
+		return Side.NONE
+	var world := portal.get_parent()
+	if world == present_world:
+		return Side.PRESENT
+	if world == past_world:
+		return Side.PAST
+	return Side.NONE
+
+
+func _update_viewports() -> void:
+	var side := _local_side()
+	if side != Side.NONE:
+		shown_side = side
+	present_container.visible = shown_side == Side.PRESENT
+	past_container.visible = shown_side == Side.PAST
+
+	# La caméra vit dans le joueur : elle doit être re-sélectionnée dans son
+	# SubViewport après un changement de niveau (le joueur local est recréé).
+	var player := _local_player()
+	if player != _camera_player:
+		_camera_player = player
+		if player:
+			player.call_deferred("refresh_camera")
 
 
 func _on_peer_connected(id: int) -> void:
@@ -151,3 +212,42 @@ func _apply_flag(flag: String, added: bool) -> void:
 		flag_added.emit(flag)
 	else:
 		flag_removed.emit(flag)
+
+
+func _process(_delta: float) -> void:
+	_update_viewports()
+	if loading or not present_world or not past_world:
+		return
+	# Seul le serveur décide du changement de niveau.
+	if not multiplayer.is_server():
+		return
+	if present_world.get_finished() and past_world.get_finished():
+		loading = true
+		var next_level: int = present_world.get_next_level()
+		await get_tree().create_timer(2).timeout
+		_load_level_remote.rpc(next_level)
+		loading = false
+
+
+@rpc("authority", "call_local", "reliable")
+func _load_level_remote(level: int) -> void:
+	if level < 0 or level >= LEVELS.size():
+		push_error("Niveau invalide : %d" % level)
+		return
+	load_level(level)
+	# Le client demande son joueur seulement une fois son nouveau monde prêt.
+	if not multiplayer.is_server():
+		_request_spawn.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_spawn() -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if id == 0:
+		return
+	if id == present_id and present_world:
+		present_world._spawn_player(id)
+	elif id == past_id and past_world:
+		past_world._spawn_player(id)

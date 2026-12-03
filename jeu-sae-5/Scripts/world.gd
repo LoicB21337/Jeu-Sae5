@@ -7,8 +7,12 @@ const CUBE_SCENE := preload("uid://b4fqnb8sicky2")
 
 ## Scène du joueur propre à ce monde (passé ou présent).
 @export var player_scene: PackedScene
+@export var next_level :int = 0
 
-@onready var players: Node = $Players
+var finished := false
+var count_finished := 0
+
+@onready var players: Node = $start_portal
 @onready var cubes: Node2D = $Cubes
 @onready var player_spawner: MultiplayerSpawner = $PlayerSpawner
 
@@ -20,9 +24,12 @@ signal update(flag: String)
 func _enter_tree() -> void:
 	# Spawn personnalisé : le serveur et les clients exécutent `_create_player`
 	# avec le même id, ce qui garantit une autorité identique des deux côtés.
-	var spawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
-	if spawner:
-		spawner.spawn_function = _create_player
+	var playerSpawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
+	if playerSpawner:
+		playerSpawner.spawn_function = _create_player
+	var cubeSpawner := get_node_or_null("CubeSpawner") as MultiplayerSpawner
+	if cubeSpawner:
+		cubeSpawner.spawn_function = _spawn_cube
 
 
 func _ready() -> void:
@@ -81,3 +88,13 @@ func _send_add_flag(flag):
 
 func _send_remove_flag(flag: String):
 	remove_flag.emit(flag)
+
+
+func _on_level_finished() -> void:
+	finished = true
+
+func get_finished():
+	return finished
+
+func get_next_level():
+	return next_level
