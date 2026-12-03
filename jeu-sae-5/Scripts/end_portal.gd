@@ -7,28 +7,49 @@ extends Node2D
 
 signal level_finished()
 
+# Évite de rejouer l'animation/le signal si le joueur retouche le portail.
+var _used := false
+
+
 func _ready() -> void:
 	sprite.animation_finished.connect(_on_sprite_animation_finished)
 	hide()
 	hitbox.disabled = true
-	
 
 
 func _on_portal_used(node: Node2D) -> void:
-	var tween = create_tween()
-	var tween2 = create_tween()
-	if not is_node_ready() or not node is Player:
+	if _used or not is_node_ready() or not node is Player:
 		return
-	else:
-		node.paused = true
-		node.sprite.play("idle")
-		tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(node, "rotation", 180, 20)
-		tween2.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(node, "scale", Vector2.ZERO, 2)
+	# Seul le client qui contrôle le joueur déclenche la fin du niveau. Les
+	# autres pairs ne doivent ni figer ni rétrécir leur copie du joueur, ni
+	# compter le niveau une seconde fois.
+	if not node.is_multiplayer_authority():
+		return
+
+	_used = true
+	node.locked = true
+	node.sprite.play("idle")
+	var tween := create_tween()
+	var tween2 := create_tween()
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "rotation", 360, 10)
+	tween2.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "scale", Vector2.ZERO, 2)
 	sprite.stop()
 	sprite.play("use")
+
+	# On prévient explicitement le serveur : il ne dépend plus de la position
+	# interpolée de sa copie du joueur (petite zone + latence = détection
+	# aléatoire selon qui entre en premier).
+	if multiplayer.is_server():
+		level_finished.emit()
+	else:
+		_notify_level_finished.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _notify_level_finished() -> void:
+	if not multiplayer.is_server():
+		return
 	level_finished.emit()
-	await tween2.finished
-	
 
 
 func _on_sprite_animation_finished() -> void:
@@ -37,7 +58,7 @@ func _on_sprite_animation_finished() -> void:
 
 
 func switch_portal(flag: String):
-	if flag!=flagID:
+	if flag != flagID:
 		return
 
 	if visible:

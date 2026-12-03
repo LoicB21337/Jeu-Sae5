@@ -10,6 +10,7 @@ class_name Player
 const PUSH_FORCE = 20
 const MIN_PUSH_FORCE = 15
 var paused := false
+var locked := false
 
 signal interact(player: CharacterBody2D)
 signal stop_interact(player: CharacterBody2D)
@@ -76,7 +77,7 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
-	if paused:
+	if paused or locked:
 		sync_position = position
 		return
 	
