@@ -4,6 +4,24 @@
 [ext_resource type="Script" uid="uid://dqbnk21uhcwbw" path="res://Scripts/waiting_menu.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.06, 0.07, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.74, 0.62, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 8
+
 [node name="waiting_menu" type="Control" unique_id=1774486646]
 layout_mode = 3
 anchors_preset = 15
@@ -65,6 +83,7 @@ alignment = 1
 [node name="Host" type="PanelContainer" parent="Center/Players" unique_id=1965666060]
 custom_minimum_size = Vector2(280, 180)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="HostBox" type="VBoxContainer" parent="Center/Players/Host" unique_id=1670097343]
 layout_mode = 2
@@ -88,6 +107,7 @@ horizontal_alignment = 1
 [node name="Guest" type="PanelContainer" parent="Center/Players" unique_id=474532200]
 custom_minimum_size = Vector2(280, 180)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="GuestBox" type="VBoxContainer" parent="Center/Players/Guest" unique_id=683204579]
 layout_mode = 2
