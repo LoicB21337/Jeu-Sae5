@@ -3,7 +3,9 @@ extends Node2D
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
 
-@export var flagID := "end_portal"
+@export var ACTIVATION_NUMBER := 2
+
+var portal_flag_count := 0
 
 signal level_finished()
 
@@ -31,8 +33,11 @@ func _on_portal_used(node: Node2D) -> void:
 	node.sprite.play("idle")
 	var tween := create_tween()
 	var tween2 := create_tween()
+	var tween3 := create_tween()
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "rotation", 360, 10)
 	tween2.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "scale", Vector2.ZERO, 2)
+	tween3.set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN).tween_property(node, "global_position", position, 2)
+	print(node.global_position, position)
 	sprite.stop()
 	sprite.play("use")
 
@@ -57,13 +62,12 @@ func _on_sprite_animation_finished() -> void:
 		sprite.play("idle")
 
 
-func switch_portal(flag: String):
-	if flag != flagID:
-		return
-
-	if visible:
-		hide()
-		hitbox.disabled = true
-	else:
+func on_flag_received(flag: String, added: bool):
+	if flag.begins_with("end_portal"):
+		if added:
+			portal_flag_count += 1
+		elif not added:
+			portal_flag_count -= 1
+	if portal_flag_count >= ACTIVATION_NUMBER:
 		show()
 		hitbox.disabled = false

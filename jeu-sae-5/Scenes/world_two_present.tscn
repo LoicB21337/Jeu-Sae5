@@ -16,6 +16,7 @@
 [node name="level_two_present" type="Node2D" unique_id=1402779475]
 script = ExtResource("1_go7wc")
 player_scene = ExtResource("2_dogdn")
+next_level = 2
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("2_8gpsp")]
 
@@ -31,12 +32,16 @@ tile_set = ExtResource("5_8gpsp")
 
 [node name="pressure_plate" parent="." unique_id=2096887541 instance=ExtResource("5_ldati")]
 position = Vector2(248, -136)
+flag = "switching_platform_past1"
 
 [node name="button" parent="." unique_id=482481269 instance=ExtResource("6_8gpsp")]
 position = Vector2(568, -40)
+flag = "switching_platform_past2"
+key = "E"
 
 [node name="pressure_plate2" parent="." unique_id=210381500 instance=ExtResource("5_ldati")]
 position = Vector2(968, -152)
+flag = "end_portal_present"
 
 [node name="pressure_plate3" parent="." unique_id=1401747890 instance=ExtResource("5_ldati")]
 position = Vector2(856, -40)
@@ -59,11 +64,12 @@ position = Vector2(393, -241)
 
 [node name="switching_platform" parent="." unique_id=833795462 instance=ExtResource("9_h27fe")]
 position = Vector2(96, -80)
-flag_id = "switching_platform_present"
+flag_id = "switching_platform_present1"
 x_lenght = 5
 
 [node name="switching_platform2" parent="." unique_id=552210335 instance=ExtResource("9_h27fe")]
 position = Vector2(624, -32)
+flag_id = "switching_platform_present2"
 x_lenght = 11
 
 [node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("10_y4dst")]
@@ -71,4 +77,11 @@ position = Vector2(1128, -163)
 
 [connection signal="update" from="." to="switching_platform" method="switch_platform"]
 [connection signal="update" from="." to="switching_platform2" method="switch_platform"]
+[connection signal="update" from="." to="end_portal" method="on_flag_received"]
 [connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
+[connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
+[connection signal="action" from="button" to="." method="_send_add_flag"]
+[connection signal="action_over" from="button" to="." method="_send_remove_flag"]
+[connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]

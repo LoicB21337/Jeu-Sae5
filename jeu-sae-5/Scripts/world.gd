@@ -11,19 +11,20 @@ const CUBE_SCENE := preload("uid://b4fqnb8sicky2")
 
 var finished := false
 var count_finished := 0
+var cubes
 
 @onready var players: Node = $start_portal
-@onready var cubes: Node2D = $Cubes
 @onready var player_spawner: MultiplayerSpawner = $PlayerSpawner
 
 signal add_flag(flag: String)
 signal remove_flag(flag: String)
-signal update(flag: String)
+signal update(flag: String, added: bool)
 
 
 func _enter_tree() -> void:
 	# Spawn personnalisé : le serveur et les clients exécutent `_create_player`
 	# avec le même id, ce qui garantit une autorité identique des deux côtés.
+	cubes = get_node_or_null("Cubes")
 	var playerSpawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
 	if playerSpawner:
 		playerSpawner.spawn_function = _create_player
@@ -80,8 +81,8 @@ func _on_death_zone_respawn_prop(prop: Node2D) -> void:
 	if not prop is Player:
 		_spawn_cube()
 
-func _on_flag_changed(flag: String):
-	update.emit(flag)
+func _on_flag_changed(flag: String, added: bool):
+	update.emit(flag, added)
  
 func _send_add_flag(flag):
 	add_flag.emit(flag)

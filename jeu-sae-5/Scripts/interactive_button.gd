@@ -7,7 +7,7 @@ class_name InteractiveButton
 
 @onready var sprite: AnimatedSprite2D = $sprite
 
-signal action_over(String)
+signal action_over(flag: String)
 
 func _ready() -> void:
 	super._ready()

@@ -8,7 +8,7 @@ enum Side {NONE, PRESENT, PAST}
 @onready var present_container: SubViewportContainer = $presentContainer
 @onready var past_container: SubViewportContainer = $pastContainer
 
-signal flag_changed(flag: String)
+signal flag_changed(flag: String, added: bool)
 signal flag_added(flag: String)
 signal flag_removed(flag: String)
 # Autoritaire sur le serveur, miroir local sur les clients.
@@ -207,7 +207,8 @@ func _apply_flag(flag: String, added: bool) -> void:
 			return
 		flags.erase(flag)
 
-	flag_changed.emit(flag)
+	
+	flag_changed.emit(flag, added)
 	if added:
 		flag_added.emit(flag)
 	else:
