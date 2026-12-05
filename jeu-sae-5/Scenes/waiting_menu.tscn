@@ -4,6 +4,17 @@
 [ext_resource type="Script" uid="uid://dqbnk21uhcwbw" path="res://Scripts/waiting_menu.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.05, 0.06, 0.09, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 16.0
 content_margin_top = 16.0
@@ -21,17 +32,6 @@ corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 shadow_color = Color(0, 0, 0, 0.3)
 shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.05, 0.06, 0.09, 0.8)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [node name="waiting_menu" type="Control" unique_id=1774486646]
 layout_mode = 3
@@ -92,48 +92,57 @@ layout_mode = 2
 theme_override_constants/separation = 40
 alignment = 1
 
-[node name="Host" type="PanelContainer" parent="Center/Players" unique_id=1965666060]
+[node name="Player1" type="PanelContainer" parent="Center/Players" unique_id=1965666060]
 custom_minimum_size = Vector2(280, 180)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="HostBox" type="VBoxContainer" parent="Center/Players/Host" unique_id=1670097343]
+[node name="Player1Box" type="VBoxContainer" parent="Center/Players/Player1" unique_id=1670097343]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="HostTitle" type="Label" parent="Center/Players/Host/HostBox" unique_id=1383445507]
+[node name="Player1Title" type="Label" parent="Center/Players/Player1/Player1Box" unique_id=1383445507]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 32
-text = "Hôte"
+text = "Joueur 1"
 horizontal_alignment = 1
 
-[node name="HostStatus" type="Label" parent="Center/Players/Host/HostBox" unique_id=834658438]
+[node name="Player1Status" type="Label" parent="Center/Players/Player1/Player1Box" unique_id=834658438]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 20
 text = "Connecté"
 horizontal_alignment = 1
 
-[node name="Guest" type="PanelContainer" parent="Center/Players" unique_id=474532200]
+[node name="Swap" type="Button" parent="Center/Players" unique_id=1408915713]
+custom_minimum_size = Vector2(120, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Échanger"
+
+[node name="Player2" type="PanelContainer" parent="Center/Players" unique_id=474532200]
 custom_minimum_size = Vector2(280, 180)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="GuestBox" type="VBoxContainer" parent="Center/Players/Guest" unique_id=683204579]
+[node name="Player2Box" type="VBoxContainer" parent="Center/Players/Player2" unique_id=683204579]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="GuestTitle" type="Label" parent="Center/Players/Guest/GuestBox" unique_id=634350980]
+[node name="Player2Title" type="Label" parent="Center/Players/Player2/Player2Box" unique_id=634350980]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 32
-text = "Invité"
+text = "Joueur 2"
 horizontal_alignment = 1
 
-[node name="GuestStatus" type="Label" parent="Center/Players/Guest/GuestBox" unique_id=928286456]
+[node name="Player2Status" type="Label" parent="Center/Players/Player2/Player2Box" unique_id=928286456]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 20
@@ -144,6 +153,14 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
+
+[node name="Play" type="Button" parent="Center/Buttons" unique_id=1408915710]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+disabled = true
+text = "Jouer"
 
 [node name="ChooseLevel" type="Button" parent="Center/Buttons" unique_id=175857335]
 custom_minimum_size = Vector2(280, 56)
@@ -160,5 +177,7 @@ theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 28
 text = "Quitter"
 
+[connection signal="pressed" from="Center/Players/Swap" to="." method="_on_swap_pressed"]
+[connection signal="pressed" from="Center/Buttons/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Center/Buttons/ChooseLevel" to="." method="_on_choose_level_pressed"]
 [connection signal="pressed" from="Center/Buttons/Quit" to="." method="_on_back_pressed"]
