@@ -11,6 +11,25 @@ static var _entries: Array[Dictionary] = []
 const LEVELS_PER_WORLD := 4
 
 
+# Initialise des fausses donnees pour tester l'affichage.
+# A supprimer quand la base de donnees sera branchee.
+static func _static_init() -> void:
+	# Monde 1
+	record_result(0, 0, "Alice", "Bob", 83450, 1200)
+	record_result(0, 0, "Bob", "Alice", 91000, 1100) # meme duo (ordre inverse) -> doit fusionner
+	record_result(0, 0, "Chloe", "Max", 95200, 980)
+	record_result(0, 1, "Alice", "Chloe", 102300, 1100)
+	record_result(0, 1, "Leo", "Max", 115000, 900)
+	record_result(0, 3, "Alice", "Bob", 143500, 760)
+
+	# Monde 2
+	record_result(1, 0, "Nina", "Leo", 120000, 1050)
+	record_result(1, 2, "Alice", "Max", 134200, 990)
+
+	# Monde 3
+	record_result(2, 0, "Chloe", "Nina", 150000, 870)
+
+
 # Enregistre le resultat d'une partie pour une equipe (2 joueurs).
 # Une "equipe" est identifiee par la paire de joueurs, peu importe l'ordre
 # (Alice & Bob = Bob & Alice). On normalise donc l'ordre avant stockage.
