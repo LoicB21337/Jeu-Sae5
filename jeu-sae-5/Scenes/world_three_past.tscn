@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="1_4qwol"]
 [ext_resource type="PackedScene" uid="uid://cbnjavyt7jt2h" path="res://Scenes/background_layer_one.tscn" id="2_4qwol"]
 [ext_resource type="PackedScene" uid="uid://qtnaxythxvq0" path="res://Scenes/player_past.tscn" id="2_o1m6y"]
+[ext_resource type="PackedScene" uid="uid://b4fqnb8sicky2" path="res://Scenes/cube.tscn" id="15_cube"]
 [ext_resource type="TileSet" uid="uid://b8fk6tko8mu0j" path="res://Assets/world_tileset.tres" id="5_o1m6y"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="7_1m4bi"]
 [ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="10_nftgm"]
@@ -36,6 +37,11 @@ spawn_limit = 1
 
 [node name="Cubes" type="Node2D" parent="." unique_id=804421868]
 
+[node name="CubeSpawner" type="MultiplayerSpawner" parent="." unique_id=638209154]
+_spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
+spawn_path = NodePath("../Cubes")
+spawn_limit = 1
+
 [node name="lever" parent="." unique_id=482481269 instance=ExtResource("10_nftgm")]
 position = Vector2(24, 136)
 
@@ -53,3 +59,6 @@ position = Vector2(968, -88)
 
 [node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("14_5bygw")]
 position = Vector2(1026, 6)
+
+[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="1_yx80s"]
 [ext_resource type="PackedScene" uid="uid://cbnjavyt7jt2h" path="res://Scenes/background_layer_one.tscn" id="2_ufjka"]
 [ext_resource type="PackedScene" uid="uid://r82ijdqn1e16" path="res://Scenes/player_present.tscn" id="2_yx80s"]
+[ext_resource type="PackedScene" uid="uid://b4fqnb8sicky2" path="res://Scenes/cube.tscn" id="20_cube"]
 [ext_resource type="TileSet" uid="uid://b8fk6tko8mu0j" path="res://Assets/world_tileset.tres" id="5_yx80s"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="7_antil"]
 [ext_resource type="PackedScene" uid="uid://l8s1kx54tdk7" path="res://Scenes/gate.tscn" id="10_6q5i3"]
@@ -33,7 +34,7 @@ position = Vector2(9, -24)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=548185957]
 _spawnable_scenes = PackedStringArray("uid://r82ijdqn1e16")
-spawn_path = NodePath("../Players")
+spawn_path = NodePath("../start_portal")
 spawn_limit = 1
 
 [node name="gateFermeeDeBase" parent="." unique_id=535900573 instance=ExtResource("10_6q5i3")]
@@ -55,3 +56,10 @@ position = Vector2(760, 24)
 position = Vector2(936, -152)
 
 [node name="Cubes" type="Node2D" parent="." unique_id=1068185514]
+
+[node name="CubeSpawner" type="MultiplayerSpawner" parent="." unique_id=719365281]
+_spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
+spawn_path = NodePath("../Cubes")
+spawn_limit = 1
+
+[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]

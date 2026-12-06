@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://h7uht06oorea"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Script" uid="uid://dqbnk21uhcwbw" path="res://Scripts/waiting_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.05, 0.06, 0.09, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.06, 0.07, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.74, 0.62, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 8
+
+[node name="waiting_menu" type="Control" unique_id=1774486646]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=735291919]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="Center" type="VBoxContainer" parent="." unique_id=59545155]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="InfoPanel" type="PanelContainer" parent="Center" unique_id=1530291604]
+custom_minimum_size = Vector2(560, 130)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="InfoBox" type="VBoxContainer" parent="Center/InfoPanel" unique_id=1798599860]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/InfoPanel/InfoBox" unique_id=1144329406]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 48
+text = "En attente de joueurs"
+horizontal_alignment = 1
+
+[node name="RoomCode" type="Label" parent="Center/InfoPanel/InfoBox" unique_id=1638094219]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Code de salle : ----"
+horizontal_alignment = 1
+
+[node name="Players" type="HBoxContainer" parent="Center" unique_id=457245581]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Player1" type="PanelContainer" parent="Center/Players" unique_id=1965666060]
+custom_minimum_size = Vector2(280, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Player1Box" type="VBoxContainer" parent="Center/Players/Player1" unique_id=1670097343]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Player1Title" type="Label" parent="Center/Players/Player1/Player1Box" unique_id=1383445507]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Joueur 1"
+horizontal_alignment = 1
+
+[node name="Player1Status" type="Label" parent="Center/Players/Player1/Player1Box" unique_id=834658438]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+text = "Connecté"
+horizontal_alignment = 1
+
+[node name="Swap" type="Button" parent="Center/Players" unique_id=1408915713]
+custom_minimum_size = Vector2(120, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Échanger"
+
+[node name="Player2" type="PanelContainer" parent="Center/Players" unique_id=474532200]
+custom_minimum_size = Vector2(280, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Player2Box" type="VBoxContainer" parent="Center/Players/Player2" unique_id=683204579]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Player2Title" type="Label" parent="Center/Players/Player2/Player2Box" unique_id=634350980]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Joueur 2"
+horizontal_alignment = 1
+
+[node name="Player2Status" type="Label" parent="Center/Players/Player2/Player2Box" unique_id=928286456]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
+text = "En attente…"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center" unique_id=55808760]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Play" type="Button" parent="Center/Buttons" unique_id=1408915710]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+disabled = true
+text = "Jouer"
+
+[node name="ChooseLevel" type="Button" parent="Center/Buttons" unique_id=175857335]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+disabled = true
+text = "Choisir un niveau"
+
+[node name="Quit" type="Button" parent="Center/Buttons" unique_id=623540465]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Quitter"
+
+[connection signal="pressed" from="Center/Players/Swap" to="." method="_on_swap_pressed"]
+[connection signal="pressed" from="Center/Buttons/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Center/Buttons/ChooseLevel" to="." method="_on_choose_level_pressed"]
+[connection signal="pressed" from="Center/Buttons/Quit" to="." method="_on_back_pressed"]

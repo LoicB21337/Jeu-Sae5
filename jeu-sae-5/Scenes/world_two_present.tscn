@@ -85,3 +85,4 @@ position = Vector2(1128, -163)
 [connection signal="action_over" from="button" to="." method="_send_remove_flag"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]

@@ -30,9 +30,12 @@ var past_world: Node
 var present_id := 0
 var past_id := 0
 
+# Index du niveau actuellement chargé (0 = world_one, 1 = world_two, ...).
+var current_level := 0
+
 
 func _ready() -> void:
-	load_level(0)
+	load_level(_selected_level())
 
 	if multiplayer.is_server():
 		multiplayer.peer_connected.connect(_on_peer_connected)
@@ -46,21 +49,47 @@ func _ready() -> void:
 
 func reset_level():
 	flags.clear()
+	# On détache et libère les anciens mondes. `remove_child` les sort
+	# immédiatement de l'arbre (donc de la physique et du rendu) ; le
+	# `queue_free` ne fait que libérer la mémoire en fin de frame.
 	for child in present.get_children():
 		present.remove_child(child)
 		child.queue_free()
 	for child in past.get_children():
 		past.remove_child(child)
 		child.queue_free()
-	present.world_2d = World2D.new()
-	past.world_2d = World2D.new()
+	# Important : on ne remplace PAS le World2D des SubViewports. Chaque
+	# SubViewport possède déjà son propre World2D (présent et passé sont donc
+	# bien séparés), et le remplacer à chaque niveau laissait l'ancien espace
+	# physique traîner pendant la transition : collisions invisibles et état
+	# résiduel d'un niveau sur l'autre. On garde le même espace, on retire
+	# simplement tous les corps des anciens mondes.
 	present_world = null
 	past_world = null
 	_camera_player = null
 
 
+# Point d'entrée public : choisit le niveau et le fait charger partout.
+# Hors réseau (ou sur le serveur) le chargement est local. Sur un client, la
+# demande part vers le serveur qui charge puis diffuse le même niveau à tous.
 func load_level(level: int) -> void:
+	if not _is_valid_level(level):
+		push_error("Niveau invalide : %d" % level)
+		return
+
+	if Session.has_network_peer():
+		if multiplayer.is_server():
+			_load_level_remote.rpc(level)
+		else:
+			_request_level.rpc_id(1, level)
+		return
+
+	_load_level_local(level)
+
+
+func _load_level_local(level: int) -> void:
 	reset_level()
+	current_level = level
 	var paths: Array = LEVELS[level]
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")
@@ -74,6 +103,19 @@ func load_level(level: int) -> void:
 	present_world.connect("add_flag", _add_flag)
 	present_world.connect("remove_flag", _remove_flag)
 	_update_viewports()
+
+
+# Niveau choisi dans le menu de sélection (0 = premier niveau de Level.LEVELS).
+func _selected_level() -> int:
+	var level := Session.selected_level
+	if not _is_valid_level(level):
+		push_warning("Niveau sélectionné invalide (%d), retour au niveau 1." % level)
+		return 0
+	return level
+
+
+func _is_valid_level(level: int) -> bool:
+	return level >= 0 and level < LEVELS.size()
 
 
 func _add_world(path: String, node_name: String) -> Node:
@@ -133,22 +175,26 @@ func _update_viewports() -> void:
 
 
 func _on_peer_connected(id: int) -> void:
-	# 1er joueur -> présent, 2e joueur -> passé
+	# 1er joueur -> présent, 2e joueur -> passé.
+	# On ne crée pas le joueur ici : à la connexion les clients sont encore au
+	# menu et n'ont pas de scène de niveau. Ils demandent explicitement leur
+	# joueur via `_request_spawn` une fois leur monde chargé, ce qui évite
+	# d'envoyer des spawns vers des chemins de nœuds qui n'existent pas encore.
 	if present_id == 0:
 		present_id = id
-		present_world._spawn_player(id)
 	elif past_id == 0:
 		past_id = id
-		past_world._spawn_player(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
 	if id == present_id:
 		present_id = 0
-		present_world._remove_player(id)
+		if present_world:
+			present_world._remove_player(id)
 	elif id == past_id:
 		past_id = 0
-		past_world._remove_player(id)
+		if past_world:
+			past_world._remove_player(id)
 
 
 func _add_flag(flag: String) -> void:
@@ -224,21 +270,50 @@ func _process(_delta: float) -> void:
 		return
 	if present_world.get_finished() and past_world.get_finished():
 		loading = true
+		var finished_level: int = current_level
 		var next_level: int = present_world.get_next_level()
+		# Progression partagée par tous les clients (déblocage du sélecteur).
+		_mark_level_completed.rpc(finished_level)
 		await get_tree().create_timer(2).timeout
 		_load_level_remote.rpc(next_level)
 		loading = false
 
 
+# Client -> serveur : demande de charger un niveau précis. N'importe quel pair
+# peut la faire : tous les clients entrent dans la scène de jeu en même temps
+# et demandent le même niveau. Cela évite qu'un client qui rate la première
+# diffusion (parce que sa scène n'était pas encore prête) reste bloqué.
+@rpc("any_peer", "call_remote", "reliable")
+func _request_level(level: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender == 0:
+		return
+	if not _is_valid_level(level):
+		push_error("Niveau demandé invalide : %d" % level)
+		return
+	_load_level_remote.rpc(level)
+
+
+# Serveur -> clients : charge le niveau identique sur tous les pairs.
 @rpc("authority", "call_local", "reliable")
 func _load_level_remote(level: int) -> void:
-	if level < 0 or level >= LEVELS.size():
+	if not _is_valid_level(level):
 		push_error("Niveau invalide : %d" % level)
 		return
-	load_level(level)
+	_load_level_local(level)
+	Session.selected_level = level
 	# Le client demande son joueur seulement une fois son nouveau monde prêt.
 	if not multiplayer.is_server():
 		_request_spawn.rpc_id(1)
+
+
+# Serveur -> clients : mémorise le niveau terminé pour le menu de sélection.
+@rpc("authority", "call_local", "reliable")
+func _mark_level_completed(level: int) -> void:
+	if _is_valid_level(level):
+		Session.mark_completed(Session.selected_world, level)
 
 
 @rpc("any_peer", "call_remote", "reliable")
