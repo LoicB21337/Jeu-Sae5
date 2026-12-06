@@ -13,30 +13,40 @@ const LEVELS_PER_WORLD := 4
 
 
 # Enregistre le resultat d'une partie pour une equipe (2 joueurs).
-# Une "equipe" est identifiee par la paire (p1_name, p2_name), ce qui permet
-# au meme joueur 1 de jouer avec plusieurs joueurs 2.
+# Une "equipe" est identifiee par la paire de joueurs, peu importe l'ordre
+# (Alice & Bob = Bob & Alice). On normalise donc l'ordre avant stockage.
 static func record_result(world: int, level: int, p1_name: String, p2_name: String, time_ms: int, score: int) -> void:
+	var names := _sorted_names(p1_name, p2_name)
 	_entries.append({
 		"world": world,
 		"level": level,
-		"p1_name": p1_name,
-		"p2_name": p2_name,
+		"p1_name": names[0],
+		"p2_name": names[1],
+		"team_key": team_key(p1_name, p2_name),
 		"time_ms": time_ms,
 		"score": score,
 	})
 
 
-# Retourne toutes les equipes ayant un resultat pour ce niveau,
-# triees par meilleur score puis meilleur temps.
+# Retourne le meilleur resultat par equipe pour ce niveau,
+# trie par meilleur score puis meilleur temps.
+# Le meme duo dans un ordre different compte comme la meme equipe.
 static func get_leaderboard(world: int, level: int) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
+	var best_by_team: Dictionary = {}
 	for entry in _entries:
-		if entry["world"] == world and entry["level"] == level:
-			result.append(entry)
+		if entry["world"] != world or entry["level"] != level:
+			continue
+		var key: String = str(entry.get("team_key", team_key(str(entry["p1_name"]), str(entry["p2_name"]))))
+		if not best_by_team.has(key) or _is_better(entry, best_by_team[key]):
+			best_by_team[key] = entry
+
+	var result: Array[Dictionary] = []
+	for key in best_by_team.keys():
+		result.append(best_by_team[key])
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a["score"] != b["score"]:
-			return a["score"] > b["score"]
-		return a["time_ms"] < b["time_ms"]
+			return int(a["score"]) > int(b["score"])
+		return int(a["time_ms"]) < int(b["time_ms"])
 	)
 	return result
 
@@ -70,3 +80,25 @@ static func format_time(time_ms: int) -> String:
 # Nom affiche pour une equipe (les deux joueurs de la partie).
 static func team_name(entry: Dictionary) -> String:
 	return "%s & %s" % [entry["p1_name"], entry["p2_name"]]
+
+
+# Cle stable d'equipe (ordre indiffeent, insensible a la casse/espaces).
+static func team_key(p1_name: String, p2_name: String) -> String:
+	var names := _sorted_names(p1_name, p2_name)
+	return names[0].to_lower() + "||" + names[1].to_lower()
+
+
+# Trie les deux noms pour avoir un ordre canonique.
+static func _sorted_names(p1_name: String, p2_name: String) -> Array[String]:
+	var a := p1_name.strip_edges()
+	var b := p2_name.strip_edges()
+	if a.to_lower() <= b.to_lower():
+		return [a, b]
+	return [b, a]
+
+
+# Vrai si "a" est un meilleur resultat que "b" (score plus haut, puis temps plus bas).
+static func _is_better(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["score"]) != int(b["score"]):
+		return int(a["score"]) > int(b["score"])
+	return int(a["time_ms"]) < int(b["time_ms"])
