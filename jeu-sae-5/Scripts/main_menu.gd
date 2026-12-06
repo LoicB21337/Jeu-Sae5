@@ -1,4 +1,4 @@
-extends Control
+﻿extends Control
 
 const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
 
@@ -73,6 +73,10 @@ func _set_busy(busy: bool, message: String) -> void:
 	play.disabled = busy
 	join.disabled = busy
 	status.text = message
+
+
+func _on_login_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/login_menu.tscn")
 
 
 func _on_quit_pressed() -> void:

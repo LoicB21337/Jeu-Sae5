@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://bkk87snnuwnxr"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Script" uid="uid://dew3amwges3xf" path="res://Scripts/login_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
+
+[node name="login_menu" type="Control" unique_id=1967652191]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_script")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=669887440]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=96766902]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=176763944]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="title" type="Label" parent="HBoxContainer/VBoxContainer" unique_id=974073600]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "CONNEXION"
+horizontal_alignment = 1
+
+[node name="pseudo_input" type="LineEdit" parent="HBoxContainer/VBoxContainer" unique_id=69037052]
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+placeholder_text = "Pseudo"
+alignment = 1
+
+[node name="password_input" type="LineEdit" parent="HBoxContainer/VBoxContainer" unique_id=923507187]
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+placeholder_text = "Mot de passe"
+alignment = 1
+secret = true
+
+[node name="status" type="Label" parent="HBoxContainer/VBoxContainer" unique_id=672520543]
+custom_minimum_size = Vector2(320, 30)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="login_button" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=1241888770]
+custom_minimum_size = Vector2(320, 50)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Se connecter"
+
+[node name="register_button" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=390396418]
+custom_minimum_size = Vector2(320, 50)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Créer un compte"
+
+[node name="back_button" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=1575755620]
+custom_minimum_size = Vector2(320, 50)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Retour"
+
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/login_button" to="." method="_on_login_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/register_button" to="." method="_on_register_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/back_button" to="." method="_on_back_button_pressed"]
