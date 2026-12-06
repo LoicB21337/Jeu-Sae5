@@ -1,4 +1,4 @@
-﻿extends RefCounted
+extends RefCounted
 class_name ScoresService
 
 # Service de lecture/ecriture des scores.
@@ -20,11 +20,11 @@ static func _static_init() -> void:
 	record_result(0, 0, "Chloe", "Max", 95200, 980)
 	record_result(0, 1, "Alice", "Chloe", 102300, 1100)
 	record_result(0, 1, "Leo", "Max", 115000, 900)
-	record_result(0, 3, "Alice", "Bob", 143500, 760)
+	record_result(0, 2, "Alice", "Bob", 143500, 760)
 
 	# Monde 2
 	record_result(1, 0, "Nina", "Leo", 120000, 1050)
-	record_result(1, 2, "Alice", "Max", 134200, 990)
+	record_result(1, 1, "Alice", "Max", 134200, 990)
 
 	# Monde 3
 	record_result(2, 0, "Chloe", "Nina", 150000, 870)
@@ -82,17 +82,12 @@ static func get_best_by_level(world: int) -> Array:
 	return best
 
 
-# Formate un temps en millisecondes pour l'affichage (mm:ss.cc ou ss.cc).
+# Formate un temps en millisecondes pour l'affichage en secondes.
 static func format_time(time_ms: int) -> String:
 	if time_ms < 0:
-		return "--:--"
-	var total_seconds := int(time_ms / 1000)
-	var minutes := int(total_seconds / 60)
-	var seconds := total_seconds % 60
-	var centis := int((time_ms % 1000) / 10)
-	if minutes > 0:
-		return "%d:%02d.%02d" % [minutes, seconds, centis]
-	return "%02d.%02d" % [seconds, centis]
+		return "--"
+	var seconds := float(time_ms) / 1000.0
+	return "%.2f s" % seconds
 
 
 # Nom affiche pour une equipe (les deux joueurs de la partie).

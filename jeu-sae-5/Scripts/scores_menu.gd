@@ -114,7 +114,7 @@ func _refresh() -> void:
 		h.add_child(_make_cell(str(level + 1), 90, HORIZONTAL_ALIGNMENT_CENTER, Color(0.92, 0.9, 0.84, 1)))
 
 		var team_text := "--"
-		var time_text := "--:--"
+		var time_text := "--"
 		var score_text := "--"
 		var dim := Color(0.62, 0.6, 0.56, 1)
 		if entry != null:
