@@ -67,7 +67,6 @@ func _refresh() -> void:
 	# Nettoie les anciennes lignes avant de les recreer.
 	for child in rows_box.get_children():
 		child.queue_free()
-	row_styles.clear()
 
 	# Une ligne par niveau : meilleur resultat d'equipe pour ce niveau.
 	var best_by_level: Array = ScoresService.get_best_by_level(current_world)
