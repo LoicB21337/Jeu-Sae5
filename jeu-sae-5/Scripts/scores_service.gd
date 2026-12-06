@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 class_name ScoresService
 
 # Service de lecture/ecriture des scores.
@@ -15,25 +15,25 @@ const LEVELS_PER_WORLD := 4
 # A supprimer quand la base de donnees sera branchee.
 static func _static_init() -> void:
 	# Monde 1
-	record_result(0, 0, "Alice", "Bob", 83450, 1200)
-	record_result(0, 0, "Bob", "Alice", 91000, 1100) # meme duo (ordre inverse) -> doit fusionner
-	record_result(0, 0, "Chloe", "Max", 95200, 980)
-	record_result(0, 1, "Alice", "Chloe", 102300, 1100)
-	record_result(0, 1, "Leo", "Max", 115000, 900)
-	record_result(0, 2, "Alice", "Bob", 143500, 760)
+	record_result(0, 0, "Alice", "Bob", 83.45, 1200)
+	record_result(0, 0, "Bob", "Alice", 91.00, 1100) # meme duo (ordre inverse) -> doit fusionner
+	record_result(0, 0, "Chloe", "Max", 95.20, 980)
+	record_result(0, 1, "Alice", "Chloe", 102.30, 1100)
+	record_result(0, 1, "Leo", "Max", 115.00, 900)
+	record_result(0, 2, "Alice", "Bob", 143.50, 760)
 
 	# Monde 2
-	record_result(1, 0, "Nina", "Leo", 120000, 1050)
-	record_result(1, 1, "Alice", "Max", 134200, 990)
+	record_result(1, 0, "Nina", "Leo", 120.00, 1050)
+	record_result(1, 1, "Alice", "Max", 134.20, 990)
 
 	# Monde 3
-	record_result(2, 0, "Chloe", "Nina", 150000, 870)
+	record_result(2, 0, "Chloe", "Nina", 150.00, 870)
 
 
 # Enregistre le resultat d'une partie pour une equipe (2 joueurs).
 # Une "equipe" est identifiee par la paire de joueurs, peu importe l'ordre
 # (Alice & Bob = Bob & Alice). On normalise donc l'ordre avant stockage.
-static func record_result(world: int, level: int, p1_name: String, p2_name: String, time_ms: int, score: int) -> void:
+static func record_result(world: int, level: int, p1_name: String, p2_name: String, time_s: float, score: int) -> void:
 	var names := _sorted_names(p1_name, p2_name)
 	_entries.append({
 		"world": world,
@@ -41,7 +41,7 @@ static func record_result(world: int, level: int, p1_name: String, p2_name: Stri
 		"p1_name": names[0],
 		"p2_name": names[1],
 		"team_key": team_key(p1_name, p2_name),
-		"time_ms": time_ms,
+		"time_s": time_s,
 		"score": score,
 	})
 
@@ -62,9 +62,9 @@ static func get_leaderboard(world: int, level: int) -> Array[Dictionary]:
 	for key in best_by_team.keys():
 		result.append(best_by_team[key])
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if a["score"] != b["score"]:
+		if int(a["score"]) != int(b["score"]):
 			return int(a["score"]) > int(b["score"])
-		return int(a["time_ms"]) < int(b["time_ms"])
+		return float(a["time_s"]) < float(b["time_s"])
 	)
 	return result
 
@@ -82,12 +82,11 @@ static func get_best_by_level(world: int) -> Array:
 	return best
 
 
-# Formate un temps (en millisecondes) pour l'afficher en secondes.
-static func format_time(time_ms: int) -> String:
-	if time_ms < 0:
+# Formate un temps (en secondes) pour l'affichage.
+static func format_time(time_s: float) -> String:
+	if time_s < 0:
 		return "--"
-	var seconds := float(time_ms) / 1000.0
-	return "%.2f s" % seconds
+	return "%.2f s" % time_s
 
 
 # Nom affiche pour une equipe (les deux joueurs de la partie).
@@ -114,4 +113,4 @@ static func _sorted_names(p1_name: String, p2_name: String) -> Array[String]:
 static func _is_better(a: Dictionary, b: Dictionary) -> bool:
 	if int(a["score"]) != int(b["score"]):
 		return int(a["score"]) > int(b["score"])
-	return int(a["time_ms"]) < int(b["time_ms"])
+	return float(a["time_s"]) < float(b["time_s"])

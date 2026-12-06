@@ -119,7 +119,7 @@ func _refresh() -> void:
 		var dim := Color(0.62, 0.6, 0.56, 1)
 		if entry != null:
 			team_text = ScoresService.team_name(entry)
-			time_text = ScoresService.format_time(entry["time_ms"])
+			time_text = ScoresService.format_time(float(entry["time_s"]))
 			score_text = str(entry["score"])
 			dim = Color(0.92, 0.9, 0.84, 1)
 
@@ -209,7 +209,7 @@ func _refresh_detail() -> void:
 		row.text = "#%d  %s  -  %s  -  %d pts" % [
 			i + 1,
 			ScoresService.team_name(entry),
-			ScoresService.format_time(entry["time_ms"]),
+			ScoresService.format_time(float(entry["time_s"])),
 			entry["score"],
 		]
 		row.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
