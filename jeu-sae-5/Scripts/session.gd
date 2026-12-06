@@ -152,9 +152,6 @@ func reset_lobby() -> void:
 # au niveau et (plus tard) au serveur.
 # ---------------------------------------------------------------------------
 
-# Code de la salle reçu du lobby. Déjà présent avant notre travail :
-# main_menu.gd l'écrit, pause_menu.gd l'affiche pour le bouton "Copier".
-var room_code: String
 
 # Monde choisi dans la barre du haut (0 = Monde 1, 1 = Monde 2, 2 = Monde 3).
 # Écrit par le bouton Lancer, lu par level.gd au démarrage.
