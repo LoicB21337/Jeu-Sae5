@@ -1,3 +1,205 @@
 extends Node
 
+# Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
+const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
+
+# Code de la salle reçu du lobby.
 var room_code: String
+
+# Place du joueur local dans la salle : 1 = créateur, 2 = joueur qui rejoint.
+# 0 tant qu'aucune salle n'a été créée ou rejointe.
+var player_slot: int = 0
+
+
+# ---------------------------------------------------------------------------
+# Synchronisation de l'écran d'attente.
+# Le serveur (autorité) tient cet état et le diffuse aux clients.
+# ---------------------------------------------------------------------------
+
+# Émis chez chaque client quand le serveur envoie l'état de la salle.
+signal lobby_state_changed(player1_connected: bool, player2_connected: bool, local_is_master: bool, swapped: bool)
+
+# Identifiants réseau des deux places. 0 = place vide.
+var player1_id: int = 0
+var player2_id: int = 0
+
+# Joueur qui contrôle les boutons du menu d'attente.
+var master_id: int = 0
+
+# Vrai quand les cartes Joueur 1 / Joueur 2 ont été échangées visuellement.
+var layout_swapped: bool = false
+
+# Liste des joueurs connectés, dans l'ordre d'arrivée (serveur uniquement).
+var _players: Array[int] = []
+
+
+# --- Côté serveur ---------------------------------------------------------
+
+func add_player(peer_id: int) -> void:
+	if not _players.has(peer_id):
+		_players.append(peer_id)
+
+	if player1_id == 0:
+		player1_id = peer_id
+	elif player2_id == 0 and peer_id != player1_id:
+		player2_id = peer_id
+
+	# Le joueur 1 est toujours le maître.
+	master_id = player1_id
+
+	_broadcast_lobby_state()
+
+
+func remove_player(peer_id: int) -> void:
+	_players.erase(peer_id)
+
+	if player1_id == peer_id:
+		# Le joueur 2 est promu joueur 1 : il récupère le contrôle.
+		player1_id = player2_id
+		player2_id = 0
+	elif player2_id == peer_id:
+		player2_id = 0
+
+	master_id = player1_id
+
+	# Après un départ, on revient à l'ordre standard des cartes.
+	layout_swapped = false
+
+	# Plus personne : on remet la salle dans son état initial.
+	if player1_id == 0 and player2_id == 0:
+		master_id = 0
+
+	_broadcast_lobby_state()
+
+
+func swap_for(peer_id: int) -> void:
+	# Seul le maître peut demander l'échange, et il faut deux joueurs.
+	if peer_id != master_id:
+		return
+	if player1_id == 0 or player2_id == 0:
+		return
+
+	var old_player1 := player1_id
+	player1_id = player2_id
+	player2_id = old_player1
+	master_id = player1_id
+	layout_swapped = not layout_swapped
+	_broadcast_lobby_state()
+
+
+func _broadcast_lobby_state() -> void:
+	if multiplayer == null:
+		return
+	if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	apply_lobby_state.rpc(player1_id, player2_id, master_id, layout_swapped)
+
+
+# --- RPC ----------------------------------------------------------------
+
+# Client -> serveur : demande l'état courant (à l'ouverture du menu d'attente).
+@rpc("any_peer", "call_remote", "reliable")
+func request_lobby_state() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender == 0:
+		return
+	apply_lobby_state.rpc_id(sender, player1_id, player2_id, master_id, layout_swapped)
+
+
+# Client -> serveur : demande à échanger les rôles.
+@rpc("any_peer", "call_remote", "reliable")
+func request_swap() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender == 0:
+		return
+	swap_for(sender)
+
+
+# Serveur -> clients : nouvel état de la salle.
+@rpc("authority", "call_remote", "reliable")
+func apply_lobby_state(p1_id: int, p2_id: int, new_master_id: int, swapped: bool) -> void:
+	player1_id = p1_id
+	player2_id = p2_id
+	master_id = new_master_id
+	layout_swapped = swapped
+
+	var local_id := multiplayer.get_unique_id()
+	if local_id == p1_id:
+		player_slot = 1
+	elif local_id == p2_id:
+		player_slot = 2
+	else:
+		player_slot = 0
+
+	lobby_state_changed.emit(p1_id != 0, p2_id != 0, local_id == new_master_id, swapped)
+
+
+# Réinitialise l'état local (appelé en quittant la salle).
+func reset_lobby() -> void:
+	_players.clear()
+	player1_id = 0
+	player2_id = 0
+	master_id = 0
+	layout_swapped = false
+	player_slot = 0
+# ---------------------------------------------------------------------------
+# Session est un "autoload" : créé au lancement du jeu, il n'est jamais détruit
+# quand on change de scène. C'est le carnet commun au menu, à la sélection,
+# au niveau et (plus tard) au serveur.
+# ---------------------------------------------------------------------------
+
+
+# Monde choisi dans la barre du haut (0 = Monde 1, 1 = Monde 2, 2 = Monde 3).
+# Écrit par le bouton Lancer, lu par level.gd au démarrage.
+var selected_world: int = 0
+
+# Niveau choisi dans la grille (0 = première case, 5 = sixième case).
+# Écrit par le bouton Lancer, lu par level.gd au démarrage.
+var selected_level: int = 0
+
+# Progression en mémoire pour l'instant (à sauvegarder côté serveur plus tard).
+const WORLD_COUNT := 3
+
+# Nombre de cartes par monde : sert de référence pour la progression.
+const LEVELS_PER_WORLD := 6
+
+# Quels niveaux sont terminés : clé = monde, valeur = 6 booléens.
+var completed: Dictionary = {
+	0: [false, false, false, false, false, false],
+	1: [false, false, false, false, false, false],
+	2: [false, false, false, false, false, false],
+}
+
+
+# Le Monde 1 est toujours ouvert ; les suivants s'ouvrent quand tous les
+# niveaux du monde précédent sont terminés.
+func is_world_unlocked(world: int) -> bool:
+	if world == 0:
+		return true
+	for done in completed[world - 1]:  # done = ce niveau est-il terminé ?
+		if not done:
+			return false
+	return true
+
+
+# Le niveau 1 est toujours ouvert ; le niveau N s'ouvre quand N-1 est terminé.
+func is_level_unlocked(world: int, level: int) -> bool:
+	if not is_world_unlocked(world):
+		return false
+	if level == 0:
+		return true
+	return completed[world][level - 1]
+
+
+# Marque un niveau comme terminé (à appeler quand le portail de fin est atteint).
+func mark_completed(world: int, level: int) -> void:
+	completed[world][level] = true
+
+
+# Renvoie la liste des niveaux terminés d'un monde, utile à l'affichage.
+func get_completed_levels(world: int) -> Array:
+	return completed[world]
