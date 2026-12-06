@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
 

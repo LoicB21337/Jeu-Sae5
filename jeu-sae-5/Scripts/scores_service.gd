@@ -1,4 +1,4 @@
-﻿extends RefCounted
+extends RefCounted
 class_name ScoresService
 
 # Service de lecture/ecriture des scores.
