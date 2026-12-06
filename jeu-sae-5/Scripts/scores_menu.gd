@@ -36,9 +36,6 @@ const ROW_SELECTED := Color(0.14, 0.16, 0.26, 0.92)
 const BORDER_NORMAL := Color(0.78, 0.74, 0.62, 0.45)
 const BORDER_SELECTED := Color(1, 0.92, 0.65, 1)
 
-# Styles des lignes, gardes pour mettre a jour la selection.
-var row_styles: Array[StyleBoxFlat] = []
-
 
 # Branche les boutons et affiche l'etat initial.
 func _ready() -> void:
@@ -103,7 +100,6 @@ func _refresh() -> void:
 		row.add_theme_stylebox_override("hover", hover_style)
 		row.add_theme_stylebox_override("pressed", pressed_style)
 		row.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		row_styles.append(style)
 
 		# Contenu de la ligne (labels non cliquables).
 		var h := HBoxContainer.new()

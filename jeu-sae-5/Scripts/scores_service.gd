@@ -7,8 +7,7 @@ class_name ScoresService
 # sans changer l'interface utilisee par les menus.
 static var _entries: Array[Dictionary] = []
 
-# Nombre de mondes / niveaux affiches dans le tableau des scores.
-const WORLD_COUNT := 3
+# Nombre de niveaux affiches par monde dans le tableau des scores.
 const LEVELS_PER_WORLD := 4
 
 
