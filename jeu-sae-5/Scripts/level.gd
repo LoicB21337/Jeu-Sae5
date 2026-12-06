@@ -86,6 +86,20 @@ func reset_level():
 	present_world = null
 	past_world = null
 	_camera_player = null
+	_update_viewports()
+
+
+# Niveau choisi dans le menu de sélection (0 = premier niveau de Level.LEVELS).
+func _selected_level() -> int:
+	var level := Session.selected_level
+	if not _is_valid_level(level):
+		push_warning("Niveau sélectionné invalide (%d), retour au niveau 1." % level)
+		return 0
+	return level
+
+
+func _is_valid_level(level: int) -> bool:
+	return level >= 0 and level < LEVELS.size()
 
 
 # Point d'entrée public : choisit le niveau et le fait charger partout.

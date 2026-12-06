@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="5_shxtv"]
 [ext_resource type="PackedScene" uid="uid://b5dwrc5snbae1" path="res://Scenes/start_portal.tscn" id="8_6idhx"]
 [ext_resource type="PackedScene" uid="uid://bysqr5gn4ic2v" path="res://Scenes/switching_platform.tscn" id="9_4kqyk"]
+[ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="10_25cm7"]
 [ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="10_225hs"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_vg7wh"]
@@ -34,12 +35,12 @@ position = Vector2(40, -40)
 flag = "switching_platform_present1"
 
 [node name="pressure_plate3" parent="." unique_id=2143224264 instance=ExtResource("5_shxtv")]
-position = Vector2(856, -40)
-flag = "switching_platform_present2"
+position = Vector2(888, -40)
+flag = "end_portal_past1"
 
 [node name="pressure_plate2" parent="." unique_id=2038692625 instance=ExtResource("5_shxtv")]
 position = Vector2(1016, -88)
-flag = "end_portal_past"
+flag = "end_portal_past2"
 
 [node name="CubeSpawner" type="MultiplayerSpawner" parent="." unique_id=1671167800]
 _spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
@@ -69,13 +70,24 @@ x_lenght = 11
 
 [node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("10_225hs")]
 position = Vector2(1160, -134)
+ACTIVATION_NUMBER = 4
+
+[node name="button" parent="." unique_id=482481269 instance=ExtResource("10_25cm7")]
+position = Vector2(824, -40)
+need_pressing = true
+flag = "switching_platform_present2"
+key = "E"
 
 [connection signal="update" from="." to="switching_platform" method="switch_platform"]
 [connection signal="update" from="." to="switching_platform2" method="switch_platform"]
 [connection signal="update" from="." to="end_portal" method="on_flag_received"]
+[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
 [connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
+[connection signal="pressed" from="pressure_plate3" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate3" to="." method="_send_remove_flag"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
-[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
 [connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]
+[connection signal="action" from="button" to="." method="_send_add_flag"]
+[connection signal="action_over" from="button" to="." method="_send_remove_flag"]
