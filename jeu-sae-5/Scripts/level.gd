@@ -1,39 +1,57 @@
 extends Control
 class_name Level
+# Le vrai jeu : une copie identique tourne chez chaque joueur et sur le serveur.
+# Il lit le choix dans Session, charge les 2 scènes (présent/passé) et place
+# le 1er joueur connecté dans le présent, le 2e dans le passé.
 
 enum Side {NONE, PRESENT, PAST}
 
+# Les deux écrans du jeu, rendus dans des SubViewport.
 @onready var present: SubViewport = $presentContainer/present
 @onready var past: SubViewport = $pastContainer/past
+
+# Les cadres qui affichent ces SubViewport à l'écran.
 @onready var present_container: SubViewportContainer = $presentContainer
 @onready var past_container: SubViewportContainer = $pastContainer
 
 signal flag_changed(flag: String, added: bool)
 signal flag_added(flag: String)
 signal flag_removed(flag: String)
+
+# Liste des flags actifs : le serveur fait autorité, les clients gardent un miroir.
 # Autoritaire sur le serveur, miroir local sur les clients.
 var flags: Array = []
 var loading := false
 var shown_side: Level.Side = Side.NONE
-# Dernier joueur local dont on a sélectionné la caméra.
 var _camera_player: Player = null
 
 const LEVELS := [
-	["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
-	["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
-	["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"]
-]
+		["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
+		["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
+		["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"],
+		["res://Scenes/world_four_present.tscn", "res://Scenes/world_four_past.tscn"],
+		["res://Scenes/world_five_present.tscn", "res://Scenes/world_five_past.tscn"],
+		["res://Scenes/world_six_present.tscn", "res://Scenes/world_six_past.tscn"]
+	]
 
+# Scène de niveau instanciée dans le SubViewport présent.
 var present_world: Node
+
+# Scène de niveau instanciée dans le SubViewport passé.
 var past_world: Node
 
+# ID réseau du joueur affecté au présent (0 = personne pour l'instant).
 var present_id := 0
+
+# ID réseau du joueur affecté au passé (0 = personne pour l'instant).
 var past_id := 0
 
 # Index du niveau actuellement chargé (0 = world_one, 1 = world_two, ...).
 var current_level := 0
 
 
+# Appelé au démarrage de la scène : prépare les écrans, charge le niveau choisi
+# dans Session, puis branche la synchronisation réseau des flags.
 func _ready() -> void:
 	load_level(_selected_level())
 
@@ -44,7 +62,8 @@ func _ready() -> void:
 		for id in multiplayer.get_peers():
 			_on_peer_connected(id)
 	else:
-		_request_flags.rpc_id(1)
+		_request_flags.rpc_id(1)  # Le client demande l'état des flags au serveur.
+
 
 
 func reset_level():
@@ -105,21 +124,9 @@ func _load_level_local(level: int) -> void:
 	_update_viewports()
 
 
-# Niveau choisi dans le menu de sélection (0 = premier niveau de Level.LEVELS).
-func _selected_level() -> int:
-	var level := Session.selected_level
-	if not _is_valid_level(level):
-		push_warning("Niveau sélectionné invalide (%d), retour au niveau 1." % level)
-		return 0
-	return level
-
-
-func _is_valid_level(level: int) -> bool:
-	return level >= 0 and level < LEVELS.size()
-
-
+# Charge une scène de niveau depuis son chemin et l'ajoute au bon SubViewport.
 func _add_world(path: String, node_name: String) -> Node:
-	var world: Node = (load(path) as PackedScene).instantiate()
+	var world: Node = (load(path) as PackedScene).instantiate()  # La scène devient un vrai node.
 	world.name = node_name
 	if node_name == "Past":
 		past.add_child(world)
@@ -186,6 +193,7 @@ func _on_peer_connected(id: int) -> void:
 		past_id = id
 
 
+# Retire le joueur qui s'est déconnecté du monde où il était.
 func _on_peer_disconnected(id: int) -> void:
 	if id == present_id:
 		present_id = 0
@@ -197,23 +205,26 @@ func _on_peer_disconnected(id: int) -> void:
 			past_world._remove_player(id)
 
 
+# Un monde demande à ajouter un flag : on transmet au changement centralisé.
 func _add_flag(flag: String) -> void:
 	_change_flag(flag, true)
 
 
+# Un monde demande à retirer un flag : on transmet au changement centralisé.
 func _remove_flag(flag: String) -> void:
 	_change_flag(flag, false)
 
 
+# Point d'entrée unique pour modifier un flag, côté serveur ou côté client.
 func _change_flag(flag: String, added: bool) -> void:
 	if flag.is_empty():
 		return
 	if multiplayer.is_server():
 		_apply_flag(flag, added)
 		if multiplayer.has_multiplayer_peer():
-			_apply_flag_remote.rpc(flag, added)
+			_apply_flag_remote.rpc(flag, added)  # Le serveur diffuse aux clients.
 	else:
-		_request_flag.rpc_id(1, flag, added)
+		_request_flag.rpc_id(1, flag, added)  # Le client demande au serveur.
 
 
 # Client -> serveur : demande d'ajout ou de retrait.
@@ -229,7 +240,7 @@ func _request_flag(flag: String, added: bool) -> void:
 func _request_flags() -> void:
 	if not multiplayer.is_server():
 		return
-	var sender := multiplayer.get_remote_sender_id()
+	var sender := multiplayer.get_remote_sender_id()  # Qui a envoyé la demande ?
 	if sender == 0:
 		return
 	for flag in flags:
