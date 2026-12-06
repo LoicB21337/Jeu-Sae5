@@ -82,7 +82,7 @@ static func get_best_by_level(world: int) -> Array:
 	return best
 
 
-# Formate un temps en millisecondes pour l'affichage en secondes.
+# Formate un temps (en millisecondes) pour l'afficher en secondes.
 static func format_time(time_ms: int) -> String:
 	if time_ms < 0:
 		return "--"
