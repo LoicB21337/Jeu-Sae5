@@ -1,12 +1,7 @@
 [gd_scene format=4 uid="uid://ck3tyn3mcri6g"]
 
-[ext_resource type="Texture2D" uid="uid://c5iyq0rqeix2d" path="res://Assets/bg1/bg1ciel.png" id="1_u6vuw"]
 [ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="1_yx80s"]
-[ext_resource type="Texture2D" uid="uid://d0qeknxolkhkr" path="res://Assets/bg1/bg1soleil.png" id="2_antil"]
-[ext_resource type="Texture2D" uid="uid://bl58m7lhkceqg" path="res://Assets/bg1/bg1sol.png" id="3_ufjka"]
-[ext_resource type="Texture2D" uid="uid://bwkorpanpmsfs" path="res://Assets/bg1/bg1montagnes.png" id="4_yx80s"]
-[ext_resource type="Texture2D" uid="uid://bxhbh88h6j2hm" path="res://Assets/bg1/bg1nuages.png" id="5_q5twh"]
-[ext_resource type="Texture2D" uid="uid://53bap2rdkbo8" path="res://Assets/bg1/bg1arbres.png" id="6_6q5i3"]
+[ext_resource type="PackedScene" uid="uid://cbnjavyt7jt2h" path="res://Scenes/background_layer_one.tscn" id="2_ufjka"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="7_antil"]
 [ext_resource type="Texture2D" uid="uid://d22773p4u85x" path="res://Assets/world_tileset.png" id="8_ufjka"]
 [ext_resource type="PackedScene" uid="uid://l8s1kx54tdk7" path="res://Scenes/gate.tscn" id="10_6q5i3"]
@@ -195,78 +190,7 @@ sources/0 = SubResource("TileSetAtlasSource_yx80s")
 [node name="world_three_present" type="Node2D" unique_id=112668221]
 script = ExtResource("1_yx80s")
 
-[node name="background" type="Node2D" parent="." unique_id=1449856273]
-visible = false
-position = Vector2(576, 211)
-
-[node name="ciel" type="Parallax2D" parent="background" unique_id=287749]
-scale = Vector2(0.5, 0.5)
-scroll_scale = Vector2(0, 0)
-scroll_offset = Vector2(0, 49)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/ciel" unique_id=382432772]
-texture = ExtResource("1_u6vuw")
-
-[node name="soleil" type="Parallax2D" parent="background" unique_id=968913]
-scale = Vector2(0.22, 0.22)
-scroll_scale = Vector2(0.1, 0.05)
-scroll_offset = Vector2(0, 35)
-
-[node name="Sprite2D" type="Sprite2D" parent="background/soleil" unique_id=314533913]
-texture = ExtResource("2_antil")
-
-[node name="sol" type="Parallax2D" parent="background" unique_id=1896953318]
-scale = Vector2(0.5, 0.5)
-scroll_scale = Vector2(0.3, 0.05)
-scroll_offset = Vector2(0, 215)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/sol" unique_id=29381479]
-texture = ExtResource("3_ufjka")
-
-[node name="montagnes" type="Parallax2D" parent="background" unique_id=1624700572]
-scale = Vector2(0.28, 0.28)
-scroll_scale = Vector2(0.25, 0.05)
-scroll_offset = Vector2(-99.400024, 59)
-repeat_size = Vector2(512, 0)
-repeat_times = 5
-
-[node name="Sprite2D" type="Sprite2D" parent="background/montagnes" unique_id=1824504340]
-texture = ExtResource("4_yx80s")
-
-[node name="nuages" type="Parallax2D" parent="background" unique_id=1675470965]
-scale = Vector2(0.25, 0.25)
-scroll_scale = Vector2(0.28, 0.05)
-scroll_offset = Vector2(0, 56)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/nuages" unique_id=171854708]
-texture = ExtResource("5_q5twh")
-
-[node name="arbresderriere" type="Parallax2D" parent="background" unique_id=1665864505]
-scale = Vector2(0.22, 0.22)
-scroll_scale = Vector2(0.27, 0.05)
-scroll_offset = Vector2(0, 3)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/arbresderriere" unique_id=977837599]
-position = Vector2(0, 260)
-texture = ExtResource("6_6q5i3")
-
-[node name="arbresdevant" type="Parallax2D" parent="background" unique_id=781002792]
-scale = Vector2(0.19, 0.19)
-scroll_scale = Vector2(0.3, 0.05)
-scroll_offset = Vector2(-30, 74)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/arbresdevant" unique_id=390400502]
-texture = ExtResource("6_6q5i3")
+[node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("2_ufjka")]
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("7_antil")]
 position = Vector2(246, 80)

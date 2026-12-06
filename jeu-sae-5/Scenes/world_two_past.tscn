@@ -2,17 +2,12 @@
 
 [ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="1_fn86b"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="1_st4pj"]
+[ext_resource type="PackedScene" uid="uid://cbnjavyt7jt2h" path="res://Scenes/background_layer_one.tscn" id="2_6idhx"]
 [ext_resource type="Texture2D" uid="uid://d22773p4u85x" path="res://Assets/world_tileset.png" id="2_7gvwq"]
 [ext_resource type="PackedScene" uid="uid://qtnaxythxvq0" path="res://Scenes/player_past.tscn" id="3_7gvwq"]
-[ext_resource type="Texture2D" uid="uid://c5iyq0rqeix2d" path="res://Assets/bg1/bg1ciel.png" id="2_tdid6"]
-[ext_resource type="Texture2D" uid="uid://d0qeknxolkhkr" path="res://Assets/bg1/bg1soleil.png" id="3_nebes"]
-[ext_resource type="Texture2D" uid="uid://bl58m7lhkceqg" path="res://Assets/bg1/bg1sol.png" id="4_shond"]
 [ext_resource type="PackedScene" uid="uid://b4fqnb8sicky2" path="res://Scenes/cube.tscn" id="4_vg7wh"]
-[ext_resource type="Texture2D" uid="uid://bwkorpanpmsfs" path="res://Assets/bg1/bg1montagnes.png" id="5_em037"]
 [ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="5_shxtv"]
-[ext_resource type="Texture2D" uid="uid://bxhbh88h6j2hm" path="res://Assets/bg1/bg1nuages.png" id="6_gf8aw"]
 [ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="7_6idhx"]
-[ext_resource type="Texture2D" uid="uid://53bap2rdkbo8" path="res://Assets/bg1/bg1arbres.png" id="7_trv2w"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_vg7wh"]
 
@@ -195,77 +190,7 @@ sources/0 = SubResource("TileSetAtlasSource_gni0p")
 [node name="level_two_past" type="Node2D" unique_id=738482458]
 script = ExtResource("1_fn86b")
 
-[node name="background" type="Node2D" parent="." unique_id=977813354]
-position = Vector2(576, 211)
-
-[node name="ciel" type="Parallax2D" parent="background" unique_id=1323222679]
-scale = Vector2(0.5, 0.5)
-scroll_scale = Vector2(0, 0)
-scroll_offset = Vector2(0, 49)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/ciel" unique_id=1383395375]
-texture = ExtResource("2_tdid6")
-
-[node name="soleil" type="Parallax2D" parent="background" unique_id=951685509]
-scale = Vector2(0.22, 0.22)
-scroll_scale = Vector2(0.1, 0.05)
-scroll_offset = Vector2(0, 35)
-
-[node name="Sprite2D" type="Sprite2D" parent="background/soleil" unique_id=2052984700]
-texture = ExtResource("3_nebes")
-
-[node name="sol" type="Parallax2D" parent="background" unique_id=88604790]
-scale = Vector2(0.5, 0.5)
-scroll_scale = Vector2(0.3, 0.05)
-scroll_offset = Vector2(0, 215)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/sol" unique_id=451500982]
-texture = ExtResource("4_shond")
-
-[node name="montagnes" type="Parallax2D" parent="background" unique_id=599101681]
-scale = Vector2(0.28, 0.28)
-scroll_scale = Vector2(0.25, 0.05)
-scroll_offset = Vector2(-99.400024, 59)
-repeat_size = Vector2(512, 0)
-repeat_times = 5
-
-[node name="Sprite2D" type="Sprite2D" parent="background/montagnes" unique_id=1585488008]
-texture = ExtResource("5_em037")
-
-[node name="nuages" type="Parallax2D" parent="background" unique_id=1023964023]
-scale = Vector2(0.25, 0.25)
-scroll_scale = Vector2(0.28, 0.05)
-scroll_offset = Vector2(0, 56)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/nuages" unique_id=1394004626]
-texture = ExtResource("6_gf8aw")
-
-[node name="arbresderriere" type="Parallax2D" parent="background" unique_id=1969780132]
-scale = Vector2(0.22, 0.22)
-scroll_scale = Vector2(0.27, 0.05)
-scroll_offset = Vector2(0, 3)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/arbresderriere" unique_id=1174586880]
-position = Vector2(0, 260)
-texture = ExtResource("7_trv2w")
-
-[node name="arbresdevant" type="Parallax2D" parent="background" unique_id=146521516]
-scale = Vector2(0.19, 0.19)
-scroll_scale = Vector2(0.3, 0.05)
-scroll_offset = Vector2(-30, 74)
-repeat_size = Vector2(512, 0)
-repeat_times = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="background/arbresdevant" unique_id=945705867]
-texture = ExtResource("7_trv2w")
+[node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("2_6idhx")]
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_st4pj")]
 position = Vector2(10, 103)
