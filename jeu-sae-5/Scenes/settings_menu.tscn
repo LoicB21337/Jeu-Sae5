@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bxy0kwxdkm5bu"]
 
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Theme" uid="uid://busnocxvuuilp" path="res://Assets/theme.tres" id="1_h2y1r"]
 [ext_resource type="Script" uid="uid://bysaharlrnt84" path="res://Scripts/settings_menu.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
 
@@ -29,6 +30,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_h2y1r")
 script = ExtResource("2_script")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1148450320]
@@ -60,7 +62,7 @@ text = "Options"
 horizontal_alignment = 1
 
 [node name="Panel" type="PanelContainer" parent="Center" unique_id=1147930664]
-custom_minimum_size = Vector2(640, 450)
+custom_minimum_size = Vector2(725, 450)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -83,7 +85,7 @@ custom_minimum_size = Vector2(150, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Écran"
 
 [node name="Audio" type="Button" parent="Center/Panel/Main/TabsBar/Tabs" unique_id=1681248656]
@@ -91,7 +93,7 @@ custom_minimum_size = Vector2(150, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Audio"
 
 [node name="Controls" type="Button" parent="Center/Panel/Main/TabsBar/Tabs" unique_id=49989661]
@@ -99,7 +101,7 @@ custom_minimum_size = Vector2(190, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Commandes"
 
 [node name="Content" type="VBoxContainer" parent="Center/Panel/Main" unique_id=1481931924]
@@ -117,34 +119,45 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 button_pressed = true
 text = "Plein écran"
 
-[node name="ResolutionRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen"]
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen" unique_id=1866397844]
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="ResolutionLabel" type="Label" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
+[node name="ResolutionLabel" type="Label" parent="Center/Panel/Main/Content/Screen/ResolutionRow" unique_id=1777912632]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 32
 text = "Résolution"
 
-[node name="Resolution" type="OptionButton" parent="Center/Panel/Main/Content/Screen/ResolutionRow"]
+[node name="Resolution" type="OptionButton" parent="Center/Panel/Main/Content/Screen/ResolutionRow" unique_id=1957789897]
 custom_minimum_size = Vector2(320, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 20
-selected = 0
-item/0/text = "1280 x 720"
-item/0/value = Vector2i(1280, 720)
-item/1/text = "1600 x 900"
-item/1/value = Vector2i(1600, 900)
-item/2/text = "1920 x 1080"
-item/2/value = Vector2i(1920, 1080)
+
+[node name="UiScaleRow" type="HBoxContainer" parent="Center/Panel/Main/Content/Screen" unique_id=1347023911]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="UiScaleLabel" type="Label" parent="Center/Panel/Main/Content/Screen/UiScaleRow" unique_id=1884729005]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Interface"
+
+[node name="UiScale" type="OptionButton" parent="Center/Panel/Main/Content/Screen/UiScaleRow" unique_id=2056334421]
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 20
 
 [node name="Audio" type="VBoxContainer" parent="Center/Panel/Main/Content" unique_id=1742242962]
 visible = false
@@ -161,7 +174,7 @@ alignment = 1
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Musique"
 
 [node name="MusicVolume" type="HSlider" parent="Center/Panel/Main/Content/Audio/MusicRow" unique_id=1282127912]
@@ -178,7 +191,7 @@ alignment = 1
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Effets"
 
 [node name="SfxVolume" type="HSlider" parent="Center/Panel/Main/Content/Audio/SfxRow" unique_id=2074679643]
@@ -195,14 +208,14 @@ alignment = 1
 [node name="ControlsTitle" type="Label" parent="Center/Panel/Main/Content/Controls" unique_id=175096816]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Commandes"
 horizontal_alignment = 1
 
 [node name="ControlsText" type="Label" parent="Center/Panel/Main/Content/Controls" unique_id=2048131173]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "Flèches / manette : déplacement
 Espace / A : saut
 E / B : interaction
@@ -217,6 +230,7 @@ theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 28
 text = "Retour"
 
-[connection signal="pressed" from="Center/Back" to="." method="_on_back_pressed"]
-[connection signal="item_selected" from="Center/Panel/Main/Content/Screen/ResolutionRow/Resolution" to="." method="_on_resolution_selected"]
 [connection signal="toggled" from="Center/Panel/Main/Content/Screen/Fullscreen" to="." method="_on_fullscreen_toggled"]
+[connection signal="item_selected" from="Center/Panel/Main/Content/Screen/ResolutionRow/Resolution" to="." method="_on_resolution_selected"]
+[connection signal="item_selected" from="Center/Panel/Main/Content/Screen/UiScaleRow/UiScale" to="." method="_on_ui_scale_selected"]
+[connection signal="pressed" from="Center/Back" to="." method="_on_back_pressed"]
