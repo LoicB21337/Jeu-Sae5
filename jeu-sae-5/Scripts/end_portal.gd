@@ -70,3 +70,4 @@ func on_flag_received(flag: String, added: bool):
 	if portal_flag_count >= ACTIVATION_NUMBER:
 		show()
 		hitbox.disabled = false
+	print(portal_flag_count)

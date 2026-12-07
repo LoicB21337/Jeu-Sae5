@@ -22,6 +22,9 @@ signal flag_removed(flag: String)
 # Autoritaire sur le serveur, miroir local sur les clients.
 var flags: Array = []
 var loading := false
+
+# Pairs (côté serveur) ayant signalé que leur scène de niveau est prête.
+var _ready_peers: Array[int] = []
 var shown_side: Level.Side = Side.NONE
 var _camera_player: Player = null
 
@@ -304,10 +307,11 @@ func _process(_delta: float) -> void:
 		loading = false
 
 
-# Client -> serveur : demande de charger un niveau précis. N'importe quel pair
-# peut la faire : tous les clients entrent dans la scène de jeu en même temps
-# et demandent le même niveau. Cela évite qu'un client qui rate la première
-# diffusion (parce que sa scène n'était pas encore prête) reste bloqué.
+# Client -> serveur : signale que sa scène de niveau est chargée et demande le
+# niveau choisi. On attend que TOUS les pairs connectés aient fait cette demande
+# avant de diffuser le chargement : sinon les MultiplayerSpawner du serveur
+# envoient des spawns vers des chemins ".../CubeSpawner" ou ".../PlayerSpawner"
+# qui n'existent pas encore chez un client encore en train de changer de scène.
 @rpc("any_peer", "call_remote", "reliable")
 func _request_level(level: int) -> void:
 	if not multiplayer.is_server():
@@ -318,6 +322,15 @@ func _request_level(level: int) -> void:
 	if not _is_valid_level(level):
 		push_error("Niveau demandé invalide : %d" % level)
 		return
+
+	if not _ready_peers.has(sender):
+		_ready_peers.append(sender)
+
+	for id in multiplayer.get_peers():
+		if not _ready_peers.has(id):
+			return  # Un client n'a pas encore instancié sa scène de niveau.
+
+	_ready_peers.clear()
 	_load_level_remote.rpc(level)
 
 

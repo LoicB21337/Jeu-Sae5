@@ -38,6 +38,13 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if not multiplayer.is_server():
 		return
+	# Le serveur réseau charge level.tscn dès son démarrage, donc avant que les
+	# clients n'aient la scène de jeu. Un MultiplayerSpawner rejoue ses spawns
+	# existants vers chaque nouveau pair : sans ce garde-fou, le cube est envoyé
+	# à un client encore au menu principal, qui n'a pas le chemin
+	# ".../CubeSpawner" et les spawns échouent.
+	if Session.has_network_peer() and multiplayer.get_peers().is_empty():
+		return
 	_spawn_cube()
 
 

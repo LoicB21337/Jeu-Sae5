@@ -26,6 +26,7 @@ next_level = 3
 position = Vector2(246, 80)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1816313014]
+position = Vector2(39, 161)
 shape = SubResource("WorldBoundaryShape2D_jdlox")
 
 [node name="world" type="TileMapLayer" parent="." unique_id=491531275]
@@ -35,13 +36,6 @@ tile_set = ExtResource("5_o1m6y")
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1669439205]
 _spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
 spawn_path = NodePath("../start_portal")
-spawn_limit = 1
-
-[node name="Cubes" type="Node2D" parent="." unique_id=804421868]
-
-[node name="CubeSpawner" type="MultiplayerSpawner" parent="." unique_id=638209154]
-_spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
-spawn_path = NodePath("../Cubes")
 spawn_limit = 1
 
 [node name="lever" parent="." unique_id=482481269 instance=ExtResource("10_nftgm")]

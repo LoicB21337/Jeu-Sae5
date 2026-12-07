@@ -37,6 +37,7 @@ flag = "switching_platform_past1"
 
 [node name="button" parent="." unique_id=482481269 instance=ExtResource("6_8gpsp")]
 position = Vector2(568, -40)
+need_pressing = true
 flag = "switching_platform_past2"
 key = "E"
 

@@ -54,13 +54,6 @@ position = Vector2(760, 24)
 [node name="button" parent="." unique_id=482481269 instance=ExtResource("13_cq8g4")]
 position = Vector2(936, -152)
 
-[node name="Cubes" type="Node2D" parent="." unique_id=1068185514]
-
-[node name="CubeSpawner" type="MultiplayerSpawner" parent="." unique_id=719365281]
-_spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
-spawn_path = NodePath("../Cubes")
-spawn_limit = 1
-
 [node name="ladder" parent="." unique_id=1315524527 instance=ExtResource("10_q5twh")]
 position = Vector2(568, 32)
 y_lenght = 16

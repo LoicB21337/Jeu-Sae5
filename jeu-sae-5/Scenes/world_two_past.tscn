@@ -47,13 +47,13 @@ _spawnable_scenes = PackedStringArray("uid://b4fqnb8sicky2")
 spawn_path = NodePath("../Cubes")
 spawn_limit = 1
 
-[node name="Cubes" type="Node2D" parent="." unique_id=1754288674]
-position = Vector2(392, -240)
-
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=391097353]
 _spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
 spawn_path = NodePath("../start_portal")
 spawn_limit = 1
+
+[node name="Cubes" type="Node2D" parent="." unique_id=1754288674]
+position = Vector2(392, -240)
 
 [node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("8_6idhx")]
 position = Vector2(-104, -45)

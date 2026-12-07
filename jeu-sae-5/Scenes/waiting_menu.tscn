@@ -80,12 +80,14 @@ theme_override_font_sizes/font_size = 48
 text = "En attente de joueurs"
 horizontal_alignment = 1
 
-[node name="RoomCode" type="Label" parent="Center/InfoPanel/InfoBox" unique_id=1638094219]
+[node name="RoomCode" type="Button" parent="Center/InfoPanel/InfoBox" unique_id=1089971227]
 layout_mode = 2
+focus_neighbor_top = NodePath("../quit")
+focus_neighbor_bottom = NodePath("../resume")
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 24
-text = "Code de salle : ----"
-horizontal_alignment = 1
+text = " Code de salle : ----"
+icon_alignment = 1
 
 [node name="Players" type="HBoxContainer" parent="Center" unique_id=457245581]
 layout_mode = 2
@@ -177,6 +179,7 @@ theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 28
 text = "Quitter"
 
+[connection signal="pressed" from="Center/InfoPanel/InfoBox/RoomCode" to="." method="_on_room_code_pressed"]
 [connection signal="pressed" from="Center/Players/Swap" to="." method="_on_swap_pressed"]
 [connection signal="pressed" from="Center/Buttons/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Center/Buttons/ChooseLevel" to="." method="_on_choose_level_pressed"]

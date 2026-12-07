@@ -6,7 +6,7 @@ const SELECTION_SCENE := "res://Scenes/level_select.tscn"
 const GAME_SCENE := "res://Scenes/level.tscn"
 const MENU_SCENE := "res://Scenes/main_menu.tscn"
 
-@onready var room_code_label: Label = $Center/InfoPanel/InfoBox/RoomCode
+@onready var room_code_label: Button = $Center/InfoPanel/InfoBox/RoomCode
 @onready var players_box: HBoxContainer = $Center/Players
 @onready var player1_panel: PanelContainer = $Center/Players/Player1
 @onready var player2_panel: PanelContainer = $Center/Players/Player2
@@ -214,3 +214,7 @@ func _on_back_pressed() -> void:
 		multiplayer.multiplayer_peer = null
 	Session.reset_lobby()
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _on_room_code_pressed() -> void:
+	DisplayServer.clipboard_set(Session.room_code)
