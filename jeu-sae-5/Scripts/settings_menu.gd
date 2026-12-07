@@ -10,8 +10,11 @@ const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1920, 1080),
 ]
 const UI_SCALES: Array[float] = [1.0, 1.5, 2.0]
+# Préchargé pour ne pas dépendre du cache des classes globales du projet.
+const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 
 var current_tab: int = 0
+var settings: Resource
 
 @onready var tabs: Array[Button] = [
 	$Center/Panel/Main/TabsBar/Tabs/Screen,
@@ -26,9 +29,13 @@ var current_tab: int = 0
 @onready var resolution_option: OptionButton = $Center/Panel/Main/Content/Screen/ResolutionRow/Resolution
 @onready var fullscreen_check: CheckButton = $Center/Panel/Main/Content/Screen/Fullscreen
 @onready var ui_scale_option: OptionButton = $Center/Panel/Main/Content/Screen/UiScaleRow/UiScale
+@onready var music_slider: HSlider = $Center/Panel/Main/Content/Audio/MusicRow/MusicVolume
+@onready var sfx_slider: HSlider = $Center/Panel/Main/Content/Audio/SfxRow/SfxVolume
 
 
 func _ready() -> void:
+	settings = GameSettingsScript.load_from_disk()
+
 	for i in tabs.size():
 		var index: int = i  # Copie de i pour que chaque lambda garde son propre index.
 		tabs[i].pressed.connect(func(): select_tab(index))
@@ -64,6 +71,13 @@ func _ready() -> void:
 			selected_scale = i
 			break
 	ui_scale_option.select(selected_scale)
+
+	# Les volumes sont restaurés avant de brancher les signaux : le simple
+	# affichage des valeurs sauvegardées ne doit pas relancer un enregistrement.
+	music_slider.value = settings.music_volume
+	sfx_slider.value = settings.sfx_volume
+	music_slider.value_changed.connect(_on_music_volume_changed)
+	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 
 	refresh()
 
@@ -112,11 +126,13 @@ func _on_resolution_selected(index: int) -> void:
 	# Modifie seulement la résolution interne du jeu (le rendu est mis à
 	# l'échelle) : la fenêtre garde sa taille actuelle.
 	get_window().content_scale_size = size
+	_save_settings()
 
 
 func _on_ui_scale_selected(index: int) -> void:
 	var factor: float = ui_scale_option.get_item_metadata(index)
 	get_window().content_scale_factor = factor
+	_save_settings()
 
 
 func _on_fullscreen_toggled(pressed: bool) -> void:
@@ -124,6 +140,26 @@ func _on_fullscreen_toggled(pressed: bool) -> void:
 	# revenir à cet état, pas à une petite fenêtre.
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if pressed else DisplayServer.WINDOW_MODE_MAXIMIZED
 	DisplayServer.window_set_mode(mode)
+	_save_settings()
+
+
+func _on_music_volume_changed(value: float) -> void:
+	settings.music_volume = value
+	settings.save_to_disk()
+
+
+func _on_sfx_volume_changed(value: float) -> void:
+	settings.sfx_volume = value
+	settings.save_to_disk()
+
+
+# Relit l'état courant de la fenêtre et l'écrit sur disque. Les réglages qui
+# ne sont pas modifiés ici (volumes) sont conservés tels quels.
+func _save_settings() -> void:
+	settings.resolution = get_window().content_scale_size
+	settings.ui_scale = get_window().content_scale_factor
+	settings.fullscreen = fullscreen_check.button_pressed
+	settings.save_to_disk()
 
 
 func _on_back_pressed() -> void:

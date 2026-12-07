@@ -6,10 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://bwkorpanpmsfs" path="res://Assets/bg1/bg1montagnes.png" id="4_37c0x"]
 [ext_resource type="Texture2D" uid="uid://bxhbh88h6j2hm" path="res://Assets/bg1/bg1nuages.png" id="5_cwyhg"]
 [ext_resource type="Texture2D" uid="uid://53bap2rdkbo8" path="res://Assets/bg1/bg1arbres.png" id="6_21hwy"]
+[ext_resource type="Script" path="res://Scripts/background_layer.gd" id="7_bgscript"]
 
 [node name="BackgroundLayer" type="CanvasLayer" unique_id=815459920]
 layer = -1
 follow_viewport_enabled = true
+script = ExtResource("7_bgscript")
 
 [node name="background" type="Node2D" parent="." unique_id=1920987359]
 position = Vector2(641, 236)

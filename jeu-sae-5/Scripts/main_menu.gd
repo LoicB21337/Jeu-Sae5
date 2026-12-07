@@ -80,7 +80,7 @@ func _set_busy(busy: bool, message: String) -> void:
 
 
 func _on_setting_pressed() -> void:
-	get_tree().change_scene_to_file(SETTINGS_SCENE)
+	get_tree().change_scene_to_file("res://Scenes/settings_menu.tscn")
 
 
 func _on_quit_pressed() -> void:

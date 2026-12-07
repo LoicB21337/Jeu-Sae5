@@ -3,6 +3,9 @@ extends Node
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
 const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
 
+# Préchargé pour ne pas dépendre du cache des classes globales du projet.
+const GameSettingsScript := preload("res://Scripts/game_settings.gd")
+
 # Code de la salle reçu du lobby.
 var room_code: String
 
@@ -15,11 +18,15 @@ func _ready() -> void:
 	# Sans ce mode, changer la résolution interne n'a aucun effet visible.
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 
-	# Au démarrage, le jeu utilise la résolution de l'écran détecté.
-	# (La sauvegarde des réglages viendra plus tard.)
-	var screen_size := DisplayServer.screen_get_size()
-	if screen_size.x > 0 and screen_size.y > 0:
-		window.content_scale_size = screen_size
+	# Applique les réglages sauvegardés (ou la résolution de l'écran détecté
+	# à la première ouverture).
+	var settings := GameSettingsScript.load_from_disk()
+	if settings.resolution.x > 0 and settings.resolution.y > 0:
+		window.content_scale_size = settings.resolution
+	window.content_scale_factor = settings.ui_scale
+
+	if settings.fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 # Scènes du parcours de jeu.
 const WAITING_SCENE := "res://Scenes/waiting_menu.tscn"
 const SELECTION_SCENE := "res://Scenes/level_select.tscn"
