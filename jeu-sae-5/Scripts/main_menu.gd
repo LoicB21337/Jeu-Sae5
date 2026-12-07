@@ -1,6 +1,6 @@
 extends Control
 
-const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
+const LOBBY_URL := "http://10.1.136.64:3000" # A changer quand on aura le serveur
 
 @onready var play: Button = $HBoxContainer/VBoxContainer/play
 @onready var join: Button = $HBoxContainer/VBoxContainer/join
