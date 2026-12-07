@@ -79,5 +79,9 @@ func _set_busy(busy: bool, message: String) -> void:
 	status.text = message
 
 
+func _on_setting_pressed() -> void:
+	get_tree().change_scene_to_file(SETTINGS_SCENE)
+
+
 func _on_quit_pressed() -> void:
 	get_tree().quit()
