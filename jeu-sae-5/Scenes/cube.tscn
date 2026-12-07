@@ -4,7 +4,7 @@
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_dt3qw"]
 friction = 0.7
-bounce = 0.4
+bounce = 0.1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t2cf1"]
 atlas = ExtResource("1_m6c8s")
