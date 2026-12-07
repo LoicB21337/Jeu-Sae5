@@ -81,7 +81,9 @@ text = "En attente de joueurs"
 horizontal_alignment = 1
 
 [node name="RoomCode" type="Button" parent="Center/InfoPanel/InfoBox" unique_id=1089971227]
+custom_maximum_size = Vector2(600, -1)
 layout_mode = 2
+size_flags_horizontal = 4
 focus_neighbor_top = NodePath("../quit")
 focus_neighbor_bottom = NodePath("../resume")
 theme_override_fonts/font = ExtResource("1_font")

@@ -198,28 +198,29 @@ func _update_viewports() -> void:
 			player.call_deferred("refresh_camera")
 
 
-func _on_peer_connected(id: int) -> void:
-	# 1er joueur -> présent, 2e joueur -> passé.
+func _on_peer_connected(_id: int) -> void:
+	# Les rôles suivent Session : Joueur 1 = présent, Joueur 2 = passé.
 	# On ne crée pas le joueur ici : à la connexion les clients sont encore au
 	# menu et n'ont pas de scène de niveau. Ils demandent explicitement leur
 	# joueur via `_request_spawn` une fois leur monde chargé, ce qui évite
 	# d'envoyer des spawns vers des chemins de nœuds qui n'existent pas encore.
-	if present_id == 0:
-		present_id = id
-	elif past_id == 0:
-		past_id = id
+	_sync_player_roles()
 
 
-# Retire le joueur qui s'est déconnecté du monde où il était.
+# Aligne les rôles de jeu sur les places du lobby. Un échange Joueur 1/Joueur 2
+# dans le menu d'attente inverse donc aussi les rôles présent/passé.
+func _sync_player_roles() -> void:
+	present_id = Session.player1_id
+	past_id = Session.player2_id
+
+
+# Retire le joueur qui s'est déconnecté, quel que soit le monde où il était.
 func _on_peer_disconnected(id: int) -> void:
-	if id == present_id:
-		present_id = 0
-		if present_world:
-			present_world._remove_player(id)
-	elif id == past_id:
-		past_id = 0
-		if past_world:
-			past_world._remove_player(id)
+	if present_world:
+		present_world._remove_player(id)
+	if past_world:
+		past_world._remove_player(id)
+	_sync_player_roles()
 
 
 # Un monde demande à ajouter un flag : on transmet au changement centralisé.
@@ -361,6 +362,10 @@ func _request_spawn() -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if id == 0:
 		return
+	# Relit les rôles au moment du spawn : si les joueurs ont été échangés dans
+	# le menu d'attente, le Joueur 1 apparaît bien dans le présent et le
+	# Joueur 2 dans le passé.
+	_sync_player_roles()
 	if id == present_id and present_world:
 		present_world._spawn_player(id)
 	elif id == past_id and past_world:

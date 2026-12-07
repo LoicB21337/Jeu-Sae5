@@ -40,6 +40,8 @@ spawn_limit = 1
 
 [node name="lever" parent="." unique_id=482481269 instance=ExtResource("10_nftgm")]
 position = Vector2(24, 136)
+flag = "gate_present1"
+key = "E"
 
 [node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("11_j1omu")]
 position = Vector2(-40, 3)
