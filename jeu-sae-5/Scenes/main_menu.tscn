@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://cr6l0ityyau2d" path="res://Scripts/main_menu.gd" id="1_48xlc"]
 [ext_resource type="Theme" uid="uid://busnocxvuuilp" path="res://Assets/theme.tres" id="1_ce3w2"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="2_1ehe0"]
+[ext_resource type="Texture2D" uid="uid://c38ere4j2t6aq" path="res://Assets/icons/head.png" id="3_head"]
+[ext_resource type="Texture2D" uid="uid://dqxf0d3bj63ge" path="res://Assets/icons/trophy.png" id="4_trophy"]
 
 [node name="main_menu" type="Control" unique_id=2053535680]
 texture_filter = 1
@@ -69,34 +71,17 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 focus_neighbor_top = NodePath("../join")
-focus_neighbor_bottom = NodePath("../login")
+focus_neighbor_right = NodePath("../../../QuickActions/login")
+focus_neighbor_bottom = NodePath("../setting")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
 text = "Jouer"
 
-[node name="login" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446378]
-custom_minimum_size = Vector2(300, 50)
-layout_mode = 2
-focus_neighbor_top = NodePath("../play")
-focus_neighbor_bottom = NodePath("../setting")
-theme_override_fonts/font = ExtResource("1_28flt")
-theme_override_font_sizes/font_size = 32
-text = "Connexion"
-
-
-[node name="scores" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446377]
-custom_minimum_size = Vector2(300, 50)
-layout_mode = 2
-focus_neighbor_top = NodePath("../play")
-focus_neighbor_bottom = NodePath("../setting")
-theme_override_fonts/font = ExtResource("1_28flt")
-theme_override_font_sizes/font_size = 32
-text = "Scores"
-
 [node name="setting" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446376]
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
-focus_neighbor_top = NodePath("../scores")
+focus_neighbor_top = NodePath("../play")
+focus_neighbor_right = NodePath("../../../QuickActions/scores")
 focus_neighbor_bottom = NodePath("../quit")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
@@ -106,16 +91,86 @@ text = "Options"
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 focus_neighbor_top = NodePath("../setting")
-focus_neighbor_bottom = NodePath("../code_input")
+focus_neighbor_right = NodePath("../../../QuickActions/scores")
+focus_neighbor_bottom = NodePath("../../../QuickActions/login")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
 text = "Quitter"
+
+[node name="QuickActions" type="HBoxContainer" parent="." unique_id=27446379]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -112.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="login" type="Button" parent="QuickActions" unique_id=27446378]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+tooltip_text = "Connexion"
+focus_neighbor_left = NodePath("../../HBoxContainer/VBoxContainer/play")
+focus_neighbor_top = NodePath("../../HBoxContainer/VBoxContainer/quit")
+focus_neighbor_right = NodePath("../scores")
+focus_neighbor_bottom = NodePath("../../HBoxContainer/VBoxContainer/code_input")
+theme_override_fonts/font = ExtResource("1_28flt")
+
+[node name="Icon" type="TextureRect" parent="QuickActions/login" unique_id=27446380]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_head")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="scores" type="Button" parent="QuickActions" unique_id=27446377]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+tooltip_text = "Scores"
+focus_neighbor_left = NodePath("../login")
+focus_neighbor_top = NodePath("../../HBoxContainer/VBoxContainer/quit")
+focus_neighbor_right = NodePath("../login")
+focus_neighbor_bottom = NodePath("../../HBoxContainer/VBoxContainer/code_input")
+theme_override_fonts/font = ExtResource("1_28flt")
+
+[node name="Icon" type="TextureRect" parent="QuickActions/scores" unique_id=27446381]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_trophy")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=709099887]
 
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/play" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="HBoxContainer/VBoxContainer/login" to="." method="_on_login_pressed"]
-[connection signal="pressed" from="HBoxContainer/VBoxContainer/scores" to="." method="_on_scores_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/setting" to="." method="_on_setting_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="QuickActions/login" to="." method="_on_login_pressed"]
+[connection signal="pressed" from="QuickActions/scores" to="." method="_on_scores_pressed"]

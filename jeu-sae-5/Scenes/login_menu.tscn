@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bkk87snnuwnxr"]
 
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Theme" uid="uid://busnocxvuuilp" path="res://Assets/theme.tres" id="1_v8qn4"]
 [ext_resource type="Script" uid="uid://dew3amwges3xf" path="res://Scripts/login_menu.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
 
@@ -11,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_v8qn4")
 script = ExtResource("2_script")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=669887440]

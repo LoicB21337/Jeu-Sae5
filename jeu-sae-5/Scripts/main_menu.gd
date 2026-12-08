@@ -11,10 +11,28 @@ var pending_slot: int = 0
 
 
 func _ready() -> void:
+	_apply_focus_style()
 	play.grab_focus.call_deferred()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
 	http.request_completed.connect(_on_room_response)
+
+
+# Rend le focus clavier visible sur les boutons et les champs de saisie.
+# Le thème commun utilise un StyleBoxEmpty pour le focus : sans ça, on ne voit
+# pas quel élément est sélectionné quand on navigue avec le clavier/manette.
+func _apply_focus_style() -> void:
+	var focus_style := StyleBoxFlat.new()
+	focus_style.bg_color = Color(1.0, 0.86, 0.4, 0.12)
+	focus_style.border_color = Color(1.0, 0.9, 0.55, 1.0)
+	focus_style.set_border_width_all(3)
+	focus_style.set_corner_radius_all(8)
+	focus_style.set_expand_margin_all(1.0)
+
+	for node in find_children("*", "Button", true, false):
+		(node as Button).add_theme_stylebox_override("focus", focus_style)
+	for node in find_children("*", "LineEdit", true, false):
+		(node as LineEdit).add_theme_stylebox_override("focus", focus_style)
 
 
 func _on_play_pressed() -> void:
