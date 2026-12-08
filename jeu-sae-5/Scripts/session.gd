@@ -1,8 +1,8 @@
 extends Node
 
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
-#const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local
-const LOBBY_URL := "http://10.1.136.64:3000"
+const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local
+#const LOBBY_URL := "http://10.1.136.64:3000"
 
 # Préchargé pour ne pas dépendre du cache des classes globales du projet.
 const GameSettingsScript := preload("res://Scripts/game_settings.gd")
@@ -10,8 +10,18 @@ const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 # Code de la salle reçu du lobby.
 var room_code: String
 
-# Pseudo du joueur connecté localement (à remplir via l'écran de connexion).
+# Pseudo du joueur connecté localement (rempli par l'écran de connexion).
 var player_name: String = ""
+
+# Identifiant du joueur en base (0 = pas connecté), rempli par l'écran de connexion.
+var player_id: int = 0
+
+
+# Vrai quand un compte a été validé par le serveur : les boutons Jouer et
+# Rejoindre restent désactivés tant que ce n'est pas le cas.
+func is_logged_in() -> bool:
+	return player_id > 0
+
 
 func _ready() -> void:
 	var window := get_window()

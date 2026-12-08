@@ -164,6 +164,39 @@ async function reportSession(room) {
 const app = express();
 app.use(express.json());
 
+// ---------------------------------------------------------------------------
+// Comptes : le client ne connaît pas l'API_KEY. L'orchestrateur relaie les
+// requêtes de connexion / inscription vers l'API services.
+// ---------------------------------------------------------------------------
+
+async function proxyAuth(path, req, res) {
+  if (!SERVICES_URL) {
+    return res.status(503).json({ error: 'services_unavailable' });
+  }
+  try {
+    const upstream = await fetch(`${SERVICES_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify(req.body || {}),
+      signal: AbortSignal.timeout(5000),
+    });
+    const text = await upstream.text();
+    res.status(upstream.status);
+    if (!text) return res.end();
+    try {
+      return res.json(JSON.parse(text));
+    } catch {
+      return res.send(text);
+    }
+  } catch (err) {
+    log(null, `échec ${path} : ${err.message}`);
+    return res.status(502).json({ error: 'services_unreachable' });
+  }
+}
+
+app.post('/login', (req, res) => proxyAuth('/login', req, res));
+app.post('/register', (req, res) => proxyAuth('/register', req, res));
+
 const roomInfo = (r) => ({ code: r.code, host: PUBLIC_HOST, port: r.port });
 
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));

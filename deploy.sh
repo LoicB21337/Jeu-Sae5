@@ -15,6 +15,13 @@ rm -rf build && mkdir -p build/services build/jeu
 
 cp -r services-api build/services/services-api
 cp systemd/services-api.service build/services/
+
+# Schéma officiel de la base : source unique bdd/ (idempotent, relancé à
+# chaque déploiement).
+cp bdd/schema.sql build/services/services-api/schema.sql
+mkdir -p build/services/services-api/migrations
+cp bdd/migrations/001_passage_v2.sql build/services/services-api/migrations/
+cp bdd/donnees_reference.sql build/services/services-api/donnees_reference.sql
 cat > build/services/.env <<ENV
 PORT=4000
 API_KEY=$API_KEY
@@ -36,7 +43,11 @@ sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | gr
   || sudo -u postgres psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASSWORD'"
 sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 \
   || sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
-PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -f services-api/schema.sql
+# Migration des anciennes structures (sans effet si déjà passée), puis schéma
+# et données de référence (mondes / niveaux). Tout est idempotent.
+PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f services-api/migrations/001_passage_v2.sql
+PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f services-api/schema.sql
+PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f services-api/donnees_reference.sql
 
 # API
 rm -rf ~/services-api && cp -r services-api ~/services-api && cp .env ~/services-api/.env

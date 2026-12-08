@@ -12,10 +12,27 @@ var pending_slot: int = 0
 
 func _ready() -> void:
 	_apply_focus_style()
-	play.grab_focus.call_deferred()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
 	http.request_completed.connect(_on_room_response)
+	_refresh_login_state()
+	if Session.is_logged_in():
+		play.grab_focus.call_deferred()
+	else:
+		$QuickActions/login.grab_focus.call_deferred()
+
+
+# Met à jour les boutons selon l'état de connexion. Jouer et Rejoindre restent
+# désactivés tant que le joueur n'a pas de compte connecté.
+func _refresh_login_state() -> void:
+	var logged_in: bool = Session.is_logged_in()
+	play.disabled = not logged_in
+	join.disabled = not logged_in
+	code_input.editable = logged_in
+	if logged_in:
+		status.text = "Connecté : %s" % Session.player_name
+	else:
+		status.text = "Connecte-toi pour jouer."
 
 
 # Rend le focus clavier visible sur les boutons et les champs de saisie.
@@ -36,12 +53,18 @@ func _apply_focus_style() -> void:
 
 
 func _on_play_pressed() -> void:
+	if not Session.is_logged_in():
+		status.text = "Connecte-toi pour jouer."
+		return
 	pending_slot = 1
 	_set_busy(true, "Création de la salle…")
 	http.request(Session.LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
 
 
 func _on_join_pressed() -> void:
+	if not Session.is_logged_in():
+		status.text = "Connecte-toi pour jouer."
+		return
 	var code := code_input.text.strip_edges().to_upper()
 	if code.is_empty():
 		status.text = "Saisis un code de salle."
@@ -92,8 +115,9 @@ func _fail(message: String) -> void:
 
 
 func _set_busy(busy: bool, message: String) -> void:
-	play.disabled = busy
-	join.disabled = busy
+	var can_play: bool = Session.is_logged_in()
+	play.disabled = busy or not can_play
+	join.disabled = busy or not can_play
 	status.text = message
 
 

@@ -119,6 +119,4 @@ L'historique des salles n'est pas en base (la table `sessions` n'existe plus). L
 Dans cet ordre :
 
 1. L'API n'utilise plus la table `sessions` : la route `POST /sessions` écrit dans le fichier de logs.
-2. Sur la VM services, une seule fois : `psql -U jeu -d jeu -f migrations/001_passage_v2.sql`. Cette commande supprime l'ancienne structure et ses données (il n'y a pas encore de vraies données de joueurs).
-3. Copier `schema.sql` à la place de `services-api/schema.sql`, puis lancer `deploy.sh` comme d'habitude.
-4. Remplir les tables `worlds` et `levels` (2 mondes de 3 niveaux, de `world_one` à `world_six`) : `psql -U jeu -d jeu -f donnees_reference.sql`. Le fichier peut être relancé sans risque.
+2. `deploy.sh` copie et exécute automatiquement, dans l'ordre, `migrations/001_passage_v2.sql` (sans effet si déjà passée), `schema.sql` et `donnees_reference.sql` (2 mondes de 3 niveaux, de `world_one` à `world_six`). Ces fichiers sont idempotents : aucun lancement manuel n'est nécessaire.

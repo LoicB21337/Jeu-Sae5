@@ -26,3 +26,9 @@ mono_crash.*.json
 
 # Server-test
 build/
+
+# Dépendances Node (services-api, orchestrator)
+node_modules/
+
+# Journaux d'exécution (historique des salles)
+logs/
