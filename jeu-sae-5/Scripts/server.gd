@@ -4,6 +4,7 @@ const DEFAULT_PORT := 3000
 const MAX_CLIENTS := 2
 
 var players: Array[int] = []
+var session: Node
 
 
 func _initialize() -> void:
@@ -16,6 +17,10 @@ func _initialize() -> void:
 		push_error("Impossible de démarrer le serveur sur le port %d (erreur %d)" % [port, err])
 		quit(1)
 		return
+
+	# Session est un autoload : il existe aussi côté serveur et sert de relais
+	# pour l'état du menu d'attente (maître, échange de rôles, déconnexions).
+	session = root.get_node_or_null("Session")
 
 	var mp := get_multiplayer()
 	mp.multiplayer_peer = peer
@@ -32,11 +37,15 @@ func _initialize() -> void:
 
 func _on_peer_connected(id: int) -> void:
 	players.append(id)
+	if session:
+		session.add_player(id)
 	print("Joueur connecté : %d (%d/%d)" % [id, players.size(), MAX_CLIENTS])
 
 
 func _on_peer_disconnected(id: int) -> void:
 	players.erase(id)
+	if session:
+		session.remove_player(id)
 	print("Joueur déconnecté : %d (%d/%d)" % [id, players.size(), MAX_CLIENTS])
 
 

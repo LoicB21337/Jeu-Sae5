@@ -2,15 +2,18 @@
 
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_28flt"]
 [ext_resource type="Script" uid="uid://cr6l0ityyau2d" path="res://Scripts/main_menu.gd" id="1_48xlc"]
+[ext_resource type="Theme" uid="uid://busnocxvuuilp" path="res://Assets/theme.tres" id="1_ce3w2"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="2_1ehe0"]
 
 [node name="main_menu" type="Control" unique_id=2053535680]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_ce3w2")
 script = ExtResource("1_48xlc")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=736178575]
@@ -103,4 +106,5 @@ text = "Quitter"
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/scores" to="." method="_on_scores_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/setting" to="." method="_on_setting_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/quit" to="." method="_on_quit_pressed"]
