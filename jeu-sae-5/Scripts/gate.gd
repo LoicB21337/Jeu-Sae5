@@ -4,9 +4,11 @@ class_name Gate
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 @export var flag_id: String = ""
+@export var open: bool = false
 
 func _ready() -> void:
-	animation_player.play("close")
+	if not open:
+		animation_player.play("close")
 
 func open_gate():
 	if animation_player.is_playing():

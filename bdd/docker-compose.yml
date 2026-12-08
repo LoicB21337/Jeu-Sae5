@@ -1,0 +1,40 @@
+# PostgreSQL en local, pour développer et tester la base.
+#
+# Sur la VM « services », PostgreSQL est installé directement par les
+# scripts de la branche serveur (setup-vms.sh, deploy.sh) : ce fichier
+# ne sert qu'en local.
+#
+#   cp .env.example .env     puis choisir un mot de passe
+#   docker compose up -d --wait
+name: jeu-sae5-bdd
+
+services:
+  postgres:
+    # Même version majeure que le paquet PostgreSQL d'Ubuntu 24.04 (VM services)
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      # Mêmes noms que sur la VM
+      POSTGRES_DB: jeu
+      POSTGRES_USER: jeu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?mot de passe à définir dans .env}
+      TZ: Europe/Paris
+      PGTZ: Europe/Paris
+    ports:
+      # Accessible uniquement depuis ce poste
+      - "127.0.0.1:${PG_PORT:-5432}:5432"
+    volumes:
+      - donnees_pg:/var/lib/postgresql/data
+      # Exécutés une seule fois, au premier démarrage (volume vide), dans cet ordre
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./donnees_test.sql:/docker-entrypoint-initdb.d/02_donnees_test.sql:ro
+      - ./tests:/tests:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U jeu -d jeu"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  donnees_pg:

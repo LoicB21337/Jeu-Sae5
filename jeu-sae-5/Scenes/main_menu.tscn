@@ -2,15 +2,18 @@
 
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_28flt"]
 [ext_resource type="Script" uid="uid://cr6l0ityyau2d" path="res://Scripts/main_menu.gd" id="1_48xlc"]
+[ext_resource type="Theme" uid="uid://busnocxvuuilp" path="res://Assets/theme.tres" id="1_ce3w2"]
 [ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="2_1ehe0"]
 
 [node name="main_menu" type="Control" unique_id=2053535680]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_ce3w2")
 script = ExtResource("1_48xlc")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=736178575]
@@ -80,10 +83,20 @@ theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
 text = "Connexion"
 
+
+[node name="scores" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446377]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../play")
+focus_neighbor_bottom = NodePath("../setting")
+theme_override_fonts/font = ExtResource("1_28flt")
+theme_override_font_sizes/font_size = 32
+text = "Scores"
+
 [node name="setting" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446376]
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
-focus_neighbor_top = NodePath("../login")
+focus_neighbor_top = NodePath("../scores")
 focus_neighbor_bottom = NodePath("../quit")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
@@ -103,4 +116,6 @@ text = "Quitter"
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/login" to="." method="_on_login_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/scores" to="." method="_on_scores_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/setting" to="." method="_on_setting_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/quit" to="." method="_on_quit_pressed"]
