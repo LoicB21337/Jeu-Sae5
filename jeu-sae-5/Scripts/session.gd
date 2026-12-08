@@ -1,7 +1,8 @@
 extends Node
 
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
-const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
+#const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local
+const LOBBY_URL := "http://10.1.136.64:3000"
 
 # Préchargé pour ne pas dépendre du cache des classes globales du projet.
 const GameSettingsScript := preload("res://Scripts/game_settings.gd")
