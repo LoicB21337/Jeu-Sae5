@@ -69,15 +69,24 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 focus_neighbor_top = NodePath("../join")
-focus_neighbor_bottom = NodePath("../setting")
+focus_neighbor_bottom = NodePath("../scores")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
 text = "Jouer"
 
-[node name="setting" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446376]
+[node name="scores" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446377]
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 focus_neighbor_top = NodePath("../play")
+focus_neighbor_bottom = NodePath("../setting")
+theme_override_fonts/font = ExtResource("1_28flt")
+theme_override_font_sizes/font_size = 32
+text = "Scores"
+
+[node name="setting" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=27446376]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../scores")
 focus_neighbor_bottom = NodePath("../quit")
 theme_override_fonts/font = ExtResource("1_28flt")
 theme_override_font_sizes/font_size = 32
@@ -96,5 +105,6 @@ text = "Quitter"
 
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/scores" to="." method="_on_scores_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/setting" to="." method="_on_setting_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/quit" to="." method="_on_quit_pressed"]

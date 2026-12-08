@@ -79,6 +79,10 @@ func _set_busy(busy: bool, message: String) -> void:
 	status.text = message
 
 
+func _on_scores_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/scores_menu.tscn")
+  
+  
 func _on_setting_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/settings_menu.tscn")
 
