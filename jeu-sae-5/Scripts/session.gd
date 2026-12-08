@@ -10,6 +10,8 @@ const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 # Code de la salle reçu du lobby.
 var room_code: String
 
+# Pseudo du joueur connecté localement (à remplir via l'écran de connexion).
+var player_name: String = ""
 
 func _ready() -> void:
 	var window := get_window()
