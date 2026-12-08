@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://bbm6f76bnm7ld"]
+[gd_scene format=4 uid="uid://dr4hlrf1ukrw8"]
 
 [ext_resource type="PackedScene" uid="uid://cbnjavyt7jt2h" path="res://Scenes/background_layer_one.tscn" id="1_w2b6y"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="2_vk7ju"]
@@ -189,8 +189,6 @@ visible = false
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_vk7ju")]
 position = Vector2(246, 80)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=660118445]
 shape = SubResource("WorldBoundaryShape2D_12sr0")
