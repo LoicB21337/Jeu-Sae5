@@ -1,0 +1,30 @@
+[gd_resource type="Theme" format=3 uid="uid://busnocxvuuilp"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_0dftj"]
+[ext_resource type="Texture2D" uid="uid://d1c0xw75jpcqy" path="res://Assets/menu_button_hovered.png" id="1_7yyeo"]
+[ext_resource type="Texture2D" uid="uid://b5q53m2hl3s3c" path="res://Assets/menu_button.png" id="1_h5t51"]
+[ext_resource type="Texture2D" uid="uid://dxqw17hmhmnam" path="res://Assets/menu_button_pressed.png" id="2_10rey"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ce3w2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_opfnp"]
+texture = ExtResource("1_7yyeo")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0dftj"]
+texture = ExtResource("1_h5t51")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_n45e2"]
+texture = ExtResource("2_10rey")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ce3w2"]
+texture = ExtResource("1_h5t51")
+
+[resource]
+default_font = ExtResource("1_0dftj")
+default_font_size = 16
+Button/colors/font_color = Color(0.875, 0.875, 0.875, 1)
+Button/styles/focus = SubResource("StyleBoxEmpty_ce3w2")
+Button/styles/hover = SubResource("StyleBoxTexture_opfnp")
+Button/styles/normal = SubResource("StyleBoxTexture_0dftj")
+Button/styles/pressed = SubResource("StyleBoxTexture_n45e2")
+LineEdit/styles/normal = SubResource("StyleBoxTexture_ce3w2")

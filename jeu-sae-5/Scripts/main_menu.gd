@@ -1,6 +1,7 @@
 extends Control
 
-const LOBBY_URL := "http://10.97.0.28:3000" # A changer quand on aura le serveur
+# Place demandée pendant la requête au lobby : 1 pour créer, 2 pour rejoindre.
+var pending_slot: int = 0
 
 @onready var play: Button = $HBoxContainer/VBoxContainer/play
 @onready var join: Button = $HBoxContainer/VBoxContainer/join
@@ -17,8 +18,9 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
+	pending_slot = 1
 	_set_busy(true, "Création de la salle…")
-	http.request(LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	http.request(Session.LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
 
 
 func _on_join_pressed() -> void:
@@ -26,8 +28,9 @@ func _on_join_pressed() -> void:
 	if code.is_empty():
 		status.text = "Saisis un code de salle."
 		return
+	pending_slot = 2
 	_set_busy(true, "Connexion à la salle %s…" % code)
-	http.request(LOBBY_URL + "/rooms/%s/join" % code, ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	http.request(Session.LOBBY_URL + "/rooms/%s/join" % code, ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
 
 
 func _on_room_response(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -42,6 +45,7 @@ func _on_room_response(result: int, response_code: int, _headers: PackedStringAr
 		_fail("Impossible de rejoindre : %s" % reason)
 		return
 	Session.room_code = data["code"]
+	Session.player_slot = pending_slot
 	status.text = "Salle %s : connexion au serveur de jeu…" % data["code"]
 	_connect_enet(str(data["host"]), int(data["port"]))
 
@@ -56,8 +60,8 @@ func _connect_enet(host: String, port: int) -> void:
 
 
 func _on_connected() -> void:
-	# A CHANGER !!!!
-	get_tree().change_scene_to_file("res://Scenes/level.tscn")
+	# Le lobby est rejoint : on attend le second joueur avant la sélection.
+	get_tree().change_scene_to_file("res://Scenes/waiting_menu.tscn")
 
 
 func _on_failed() -> void:
@@ -73,6 +77,10 @@ func _set_busy(busy: bool, message: String) -> void:
 	play.disabled = busy
 	join.disabled = busy
 	status.text = message
+
+
+func _on_setting_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/settings_menu.tscn")
 
 
 func _on_quit_pressed() -> void:
