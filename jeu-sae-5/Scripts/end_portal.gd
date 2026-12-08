@@ -37,7 +37,6 @@ func _on_portal_used(node: Node2D) -> void:
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "rotation", 360, 10)
 	tween2.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(node, "scale", Vector2.ZERO, 2)
 	tween3.set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN).tween_property(node, "global_position", position, 2)
-	print(node.global_position, position)
 	sprite.stop()
 	sprite.play("use")
 
@@ -71,3 +70,4 @@ func on_flag_received(flag: String, added: bool):
 	if portal_flag_count >= ACTIVATION_NUMBER:
 		show()
 		hitbox.disabled = false
+	print(portal_flag_count)

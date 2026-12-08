@@ -38,6 +38,7 @@ func _on_player_interact(_player: CharacterBody2D) -> void:
 		sprite.set_frame_and_progress(1,sprite.frame_progress)
 
 func _on_player_stop_interact(_player: CharacterBody2D) -> void:
-	sprite.play(animation)
-	sprite.stop()
-	action_over.emit(flag)
+	if need_pressing:
+		sprite.play(animation)
+		sprite.stop()
+		action_over.emit(flag)

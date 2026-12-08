@@ -28,13 +28,22 @@ func _enter_tree() -> void:
 	var playerSpawner := get_node_or_null("PlayerSpawner") as MultiplayerSpawner
 	if playerSpawner:
 		playerSpawner.spawn_function = _create_player
-	var cubeSpawner := get_node_or_null("CubeSpawner") as MultiplayerSpawner
-	if cubeSpawner:
-		cubeSpawner.spawn_function = _spawn_cube
+	# Le cube est ajouté directement sous `Cubes`, qui est le `spawn_path` du
+	# CubeSpawner : c'est la réplication automatique du spawner qui s'en
+	# occupe. Il ne faut donc PAS lui donner `_spawn_cube` comme
+	# `spawn_function` (celui-ci ajoute lui-même le nœud, ce qui le
+	# dupliquerait si `spawn()` était utilisé).
 
 
 func _ready() -> void:
 	if not multiplayer.is_server():
+		return
+	# Le serveur réseau charge level.tscn dès son démarrage, donc avant que les
+	# clients n'aient la scène de jeu. Un MultiplayerSpawner rejoue ses spawns
+	# existants vers chaque nouveau pair : sans ce garde-fou, le cube est envoyé
+	# à un client encore au menu principal, qui n'a pas le chemin
+	# ".../CubeSpawner" et les spawns échouent.
+	if Session.has_network_peer() and multiplayer.get_peers().is_empty():
 		return
 	_spawn_cube()
 
@@ -71,7 +80,12 @@ func _remove_player(id: int) -> void:
 
 
 func _spawn_cube() -> void:
+	if cubes == null:
+		push_error("World '%s' : nœud Cubes manquant." % name)
+		return
 	var cube := CUBE_SCENE.instantiate()
+	# `cubes` est le spawn_path du CubeSpawner : l'ajout déclenche la
+	# réplication automatique vers les clients.
 	cubes.add_child(cube, true)
 
 
