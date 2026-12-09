@@ -7,6 +7,10 @@ const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local
 # Préchargé pour ne pas dépendre du cache des classes globales du projet.
 const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 
+# Session locale enregistrée sur le disque : permet de rester connecté après
+# un redémarrage du jeu.
+const SESSION_PATH := "user://session.cfg"
+
 # Code de la salle reçu du lobby.
 var room_code: String
 
@@ -23,7 +27,39 @@ func is_logged_in() -> bool:
 	return player_id > 0
 
 
+# Enregistre le compte connecté sur le disque.
+func save_session() -> void:
+	var config := ConfigFile.new()
+	config.set_value("player", "id", player_id)
+	config.set_value("player", "name", player_name)
+	var error := config.save(SESSION_PATH)
+	if error != OK:
+		push_warning("Impossible d'enregistrer la session : %s." % error_string(error))
+
+
+# Déconnecte le joueur et efface la session enregistrée.
+func clear_session() -> void:
+	player_id = 0
+	player_name = ""
+	save_session()
+
+
+# Recharge le compte connecté au démarrage, s'il y en a un de valide.
+func _load_session() -> void:
+	var config := ConfigFile.new()
+	if config.load(SESSION_PATH) != OK:
+		return
+
+	var id := int(config.get_value("player", "id", 0))
+	var name := str(config.get_value("player", "name", ""))
+	if id > 0 and not name.is_empty():
+		player_id = id
+		player_name = name
+
+
 func _ready() -> void:
+	_load_session()
+
 	var window := get_window()
 
 	# Nécessaire pour que content_scale_size (menu Résolution) et

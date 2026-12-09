@@ -8,7 +8,9 @@ var pending_slot: int = 0
 @onready var code_input: LineEdit = $HBoxContainer/VBoxContainer/code_input
 @onready var status: Label = $HBoxContainer/VBoxContainer/status
 @onready var http: HTTPRequest = $HTTPRequest
-
+@onready var user_badge: PanelContainer = $UserBadge
+@onready var user_name: Label = $UserBadge/Row/user_name
+@onready var login_button: Button = $QuickActions/login
 
 func _ready() -> void:
 	_apply_focus_style()
@@ -21,10 +23,36 @@ func _ready() -> void:
 	http.timeout = 12.0
 
 	_refresh_login_state()
+	_apply_badge_style()
+	_update_user_badge()
 	if Session.is_logged_in():
 		play.grab_focus.call_deferred()
 	else:
 		$QuickActions/login.grab_focus.call_deferred()
+
+
+# Reprend le style du bouton du thème pour le badge, avec des marges internes.
+func _apply_badge_style() -> void:
+	var base := user_badge.get_theme_stylebox("normal", "Button")
+	if base == null:
+		return
+	var badge_style := base.duplicate() as StyleBox
+	badge_style.content_margin_left = 18
+	badge_style.content_margin_top = 6
+	badge_style.content_margin_right = 22
+	badge_style.content_margin_bottom = 6
+	user_badge.add_theme_stylebox_override("panel", badge_style)
+
+
+# Affiche en haut à droite le joueur connecté (nom + point vert), ou rien.
+func _update_user_badge() -> void:
+	var logged_in: bool = Session.is_logged_in() and not Session.player_name.is_empty()
+	user_badge.visible = logged_in
+	if logged_in:
+		user_name.text = Session.player_name
+		login_button.tooltip_text = "Mon compte"
+	else:
+		login_button.tooltip_text = "Connexion"
 
 
 # Met à jour les boutons selon l'état de connexion. Jouer et Rejoindre restent
