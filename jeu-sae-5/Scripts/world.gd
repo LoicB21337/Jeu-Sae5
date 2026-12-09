@@ -19,6 +19,9 @@ var cubes
 signal add_flag(flag: String)
 signal remove_flag(flag: String)
 signal update(flag: String, added: bool)
+# Émis après l'ajout ou le retrait d'un joueur : évite de recalculer la
+# visibilité présent/passé à chaque frame dans Level._process.
+signal players_changed
 
 
 func _enter_tree() -> void:
@@ -36,6 +39,13 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# Sur le serveur comme sur les clients : prévenir Level quand un joueur
+	# arrive ou repart, pour qu'il mette à jour le bon SubViewport sans avoir
+	# à scruter l'arbre à chaque frame.
+	if players:
+		players.child_entered_tree.connect(_on_player_tree_changed)
+		players.child_exiting_tree.connect(_on_player_tree_changed)
+
 	if not multiplayer.is_server():
 		return
 	# Le serveur réseau charge level.tscn dès son démarrage, donc avant que les
@@ -46,6 +56,18 @@ func _ready() -> void:
 	if Session.has_network_peer() and multiplayer.get_peers().is_empty():
 		return
 	_spawn_cube()
+
+
+func _on_player_tree_changed(node: Node) -> void:
+	if not node is Player:
+		return
+	# child_exiting_tree est émis avant le retrait effectif : on diffère pour
+	# que _local_player() ne trouve plus l'ancien joueur.
+	call_deferred("_emit_players_changed")
+
+
+func _emit_players_changed() -> void:
+	players_changed.emit()
 
 
 func _spawn_player(id: int) -> void:

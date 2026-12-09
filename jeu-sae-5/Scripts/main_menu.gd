@@ -15,6 +15,11 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
 	http.request_completed.connect(_on_room_response)
+
+	# Sans timeout, un lobby qui ne répond pas laisse les boutons désactivés
+	# indéfiniment. Le délai couvre le démarrage d'une salle Godot.
+	http.timeout = 12.0
+
 	_refresh_login_state()
 	if Session.is_logged_in():
 		play.grab_focus.call_deferred()
@@ -46,10 +51,11 @@ func _apply_focus_style() -> void:
 	focus_style.set_corner_radius_all(8)
 	focus_style.set_expand_margin_all(1.0)
 
-	for node in find_children("*", "Button", true, false):
-		(node as Button).add_theme_stylebox_override("focus", focus_style)
-	for node in find_children("*", "LineEdit", true, false):
-		(node as LineEdit).add_theme_stylebox_override("focus", focus_style)
+	# Un seul parcours de l'arbre : Button et LineEdit héritent tous deux de
+	# Control, inutile de faire deux find_children récursifs.
+	for node in find_children("*", "Control", true, false):
+		if node is Button or node is LineEdit:
+			(node as Control).add_theme_stylebox_override("focus", focus_style)
 
 
 func _on_play_pressed() -> void:
@@ -58,7 +64,9 @@ func _on_play_pressed() -> void:
 		return
 	pending_slot = 1
 	_set_busy(true, "Création de la salle…")
-	http.request(Session.LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	var err := http.request(Session.LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		_fail("Impossible de contacter le lobby (erreur %d)." % err)
 
 
 func _on_join_pressed() -> void:
@@ -71,10 +79,15 @@ func _on_join_pressed() -> void:
 		return
 	pending_slot = 2
 	_set_busy(true, "Connexion à la salle %s…" % code)
-	http.request(Session.LOBBY_URL + "/rooms/%s/join" % code, ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	var err := http.request(Session.LOBBY_URL + "/rooms/%s/join" % code, ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		_fail("Impossible de contacter le lobby (erreur %d)." % err)
 
 
 func _on_room_response(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_TIMEOUT:
+		_fail("Le lobby met trop de temps à répondre.")
+		return
 	if result != HTTPRequest.RESULT_SUCCESS:
 		_fail("Serveur de lobby injoignable.")
 		return

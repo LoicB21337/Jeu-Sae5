@@ -75,6 +75,9 @@ GODOT_BIN=/usr/local/bin/godot
 GODOT_PROJECT=/home/ubuntu/jeu-project
 PORT_MIN=7778
 PORT_MAX=7799
+# Salles préchauffées : POST /rooms répond sans attendre le démarrage de Godot.
+# Mettre 0 pour revenir au lancement d'une salle à chaque demande.
+WARM_ROOMS=1
 SERVICES_URL=http://$SERVICES_IP:4000
 API_KEY=$API_KEY
 GODOT_URL=$GODOT_URL

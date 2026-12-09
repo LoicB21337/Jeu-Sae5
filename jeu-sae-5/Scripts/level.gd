@@ -129,6 +129,9 @@ func _load_level_local(level: int) -> void:
 	var paths: Array = LEVELS[level]
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")
+	# Un joueur vient d'être créé/reçu ou retiré : on réajuste l'écran visible.
+	present_world.players_changed.connect(_on_world_players_changed)
+	past_world.players_changed.connect(_on_world_players_changed)
 	# Flags
 	# PAST
 	flag_changed.connect(past_world._on_flag_changed)
@@ -182,6 +185,10 @@ func _local_side() -> Level.Side:
 	return Side.NONE
 
 
+func _on_world_players_changed() -> void:
+	_update_viewports()
+
+
 func _update_viewports() -> void:
 	var side := _local_side()
 	if side != Side.NONE:
@@ -205,6 +212,7 @@ func _on_peer_connected(_id: int) -> void:
 	# joueur via `_request_spawn` une fois leur monde chargé, ce qui évite
 	# d'envoyer des spawns vers des chemins de nœuds qui n'existent pas encore.
 	_sync_player_roles()
+	_update_viewports()
 
 
 # Aligne les rôles de jeu sur les places du lobby. Un échange Joueur 1/Joueur 2
@@ -221,6 +229,7 @@ func _on_peer_disconnected(id: int) -> void:
 	if past_world:
 		past_world._remove_player(id)
 	_sync_player_roles()
+	_update_viewports()
 
 
 # Un monde demande à ajouter un flag : on transmet au changement centralisé.
@@ -291,7 +300,6 @@ func _apply_flag(flag: String, added: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	_update_viewports()
 	if loading or not present_world or not past_world:
 		return
 	# Seul le serveur décide du changement de niveau.

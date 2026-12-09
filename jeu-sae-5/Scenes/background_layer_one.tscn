@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bwkorpanpmsfs" path="res://Assets/bg1/bg1montagnes.png" id="4_37c0x"]
 [ext_resource type="Texture2D" uid="uid://bxhbh88h6j2hm" path="res://Assets/bg1/bg1nuages.png" id="5_cwyhg"]
 [ext_resource type="Texture2D" uid="uid://53bap2rdkbo8" path="res://Assets/bg1/bg1arbres.png" id="6_21hwy"]
-[ext_resource type="Script" path="res://Scripts/background_layer.gd" id="7_bgscript"]
+[ext_resource type="Script" uid="uid://dao4f4fm3lcxi" path="res://Scripts/background_layer.gd" id="7_bgscript"]
 
 [node name="BackgroundLayer" type="CanvasLayer" unique_id=815459920]
 layer = -1
@@ -78,9 +78,9 @@ texture = ExtResource("6_21hwy")
 [node name="arbresdevant" type="Parallax2D" parent="background" unique_id=953134804]
 scale = Vector2(0.19, 0.19)
 scroll_scale = Vector2(0.3, 0.05)
-scroll_offset = Vector2(-30, 74)
+scroll_offset = Vector2(-97.56006, 74)
 repeat_size = Vector2(512, 0)
-repeat_times = 4
+repeat_times = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="background/arbresdevant" unique_id=965879250]
 texture = ExtResource("6_21hwy")
