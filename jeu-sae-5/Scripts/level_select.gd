@@ -1,9 +1,16 @@
 extends Control
-# Écran de sélection : il ne charge aucun niveau, il choisit juste un index
-# et le confie à Session avant d'ouvrir level.tscn.
+# Écran de sélection : il ne charge aucun niveau, il choisit juste une scène
+# et la confie à Session avant d'ouvrir level.tscn.
+#
+# La liste des mondes/niveaux vient de la base (via Session.levels). L'écran
+# s'adapte donc automatiquement quand des niveaux sont ajoutés : il y a
+# 3 niveaux par monde, et un onglet par monde présent en base.
 
-# Noms des mondes affichés dans le message d'aide du bas.
-const WORLD_NAMES := ["Monde 1", "Monde 2", "Monde 3"]
+# Nombre d'onglets de mondes disponibles dans la scène.
+const WORLD_TABS := 3
+
+# Nombre de niveaux affichés par monde (règle actuelle du jeu).
+const LEVELS_PER_WORLD := 3
 
 # Fond affiché derrière la grille selon le monde sélectionné.
 const WORLD_BACKGROUNDS := [
@@ -12,10 +19,10 @@ const WORLD_BACKGROUNDS := [
 	preload("res://Assets/bg1/bg1montagnes.png"),
 ]
 
-# Onglet actuellement actif dans la barre du haut (0 à 2).
+# Onglet actuellement actif dans la barre du haut.
 var current_world: int = 0
 
-# Case actuellement sélectionnée dans la grille (0 à 5).
+# Case actuellement sélectionnée dans la grille (0 à 2).
 var current_level: int = 0
 
 # Couleurs des boîtes de niveaux (identiques au panneau des options).
@@ -28,15 +35,21 @@ const CARD_BORDER_SELECTED := Color(1, 0.92, 0.65, 1)
 @onready var background: TextureRect = $Background
 
 # Les trois boutons de la barre des mondes.
-@onready var world1: Button = $Main/WorldBar/WorldTabs/World1
-@onready var world2: Button = $Main/WorldBar/WorldTabs/World2
-@onready var world3: Button = $Main/WorldBar/WorldTabs/World3
+@onready var world_buttons: Array[Button] = [
+	$Main/WorldBar/WorldTabs/World1,
+	$Main/WorldBar/WorldTabs/World2,
+	$Main/WorldBar/WorldTabs/World3,
+]
 
 # Petits cadenas affichés sur les mondes encore verrouillés.
-@onready var world2_lock: TextureRect = $Main/WorldBar/WorldTabs/World2/Lock
-@onready var world3_lock: TextureRect = $Main/WorldBar/WorldTabs/World3/Lock
+# Le Monde 1 n'en a pas : il est toujours ouvert.
+@onready var world_locks: Dictionary = {
+	1: $Main/WorldBar/WorldTabs/World2/Lock,
+	2: $Main/WorldBar/WorldTabs/World3/Lock,
+}
 
-# Les 6 cartes de la grille, dans l'ordre (ligne 1 puis ligne 2).
+# Cartes de la grille. Seules les trois premières servent aujourd'hui ; les
+# autres restent dans la scène mais sont masquées.
 @onready var level_buttons: Array[Button] = [
 	$Main/GridCenter/Grid/Level1,
 	$Main/GridCenter/Grid/Level2,
@@ -71,13 +84,12 @@ var card_styles: Array[StyleBoxFlat] = []
 
 # Branche les clics et applique l'affichage initial quand l'écran démarre.
 func _ready() -> void:
-	# Cliquer un onglet change de monde et revient au niveau 1.
-	world1.pressed.connect(func(): select_world(0))
-	world2.pressed.connect(func(): select_world(1))
-	world3.pressed.connect(func(): select_world(2))
+	for i in WORLD_TABS:
+		var world_index: int = i  # Copie de i : sinon les lambdas partageraient la dernière valeur.
+		world_buttons[i].pressed.connect(func(): select_world(world_index))
 
 	for i in level_buttons.size():
-		var index: int = i  # Copie de i : sinon les 6 lambdas partageraient la dernière valeur.
+		var index: int = i
 		level_buttons[i].pressed.connect(func(): select_level(index))
 
 		# Chaque carte reçoit sa propre copie du style pour pouvoir la surligner.
@@ -88,23 +100,49 @@ func _ready() -> void:
 	launch.pressed.connect(on_launch_pressed)
 	back.pressed.connect(on_back_pressed)
 
+	# La progression peut arriver après l'ouverture de l'écran (requête HTTP).
+	if not Session.progress_updated.is_connected(refresh):
+		Session.progress_updated.connect(refresh)
+	if not Session.lobby_state_changed.is_connected(_on_lobby_state_changed):
+		Session.lobby_state_changed.connect(_on_lobby_state_changed)
+
+	# Reprend le dernier niveau choisi s'il est encore valide, sinon le niveau
+	# le plus avancé atteint par le duo.
+	var selected := Session.level_info_for_scene(Session.selected_scene_code)
+	if selected.is_empty():
+		selected = Session.level_info_for_scene(Session.latest_available_scene())
+	if not selected.is_empty():
+		current_world = maxi(0, int(selected.get("world_display_order", 1)) - 1)
+		current_level = maxi(0, int(selected.get("level_number", 1)) - 1)
+
+	Session.refresh_progress()
 	refresh()
 
 
-# Change de monde (0 à 2) et sélectionne le premier niveau par défaut.
+func _on_lobby_state_changed(_p1: bool, _p2: bool, _local_is_master: bool, _swapped: bool) -> void:
+	# Les identifiants des joueurs peuvent être arrivés après l'ouverture.
+	Session.refresh_progress()
+	refresh()
+
+
+# Change de monde et sélectionne le premier niveau par défaut.
 # Seul le joueur 1 (maître) peut modifier la sélection.
 func select_world(world: int) -> void:
 	if not Session.is_local_master():
+		return
+	if world < 0 or world >= WORLD_TABS or not Session.has_world(world):
 		return
 	current_world = world
 	current_level = 0
 	refresh()
 
 
-# Sélectionne une case de la grille (0 à 5) et la fait apparaître en blanc.
+# Sélectionne une case de la grille et la fait apparaître en blanc.
 # Note : cliquer une carte ne lance pas le jeu, il faut ensuite cliquer Lancer.
 func select_level(level: int) -> void:
 	if not Session.is_local_master():
+		return
+	if Session.level_info(current_world, level).is_empty():
 		return
 	current_level = level
 	refresh()
@@ -115,32 +153,59 @@ func refresh() -> void:
 	# Seul le joueur 1 peut manipuler le sélecteur ; le joueur 2 voit les
 	# cartes mais tous ses boutons restent désactivés.
 	var can_control: bool = Session.is_local_master()
-	background.texture = WORLD_BACKGROUNDS[current_world]
 
-	var world2_open: bool = Session.is_world_unlocked(1)  # Demande la règle à Session.
-	world2.disabled = not can_control or not world2_open
-	world2_lock.visible = not world2_open
+	# Si le monde courant a disparu (progression ou données rechargées), on
+	# revient au premier monde disponible.
+	if not Session.has_world(current_world):
+		current_world = _first_world()
 
-	var world3_open: bool = Session.is_world_unlocked(2)  # Demande la règle à Session.
-	world3.disabled = not can_control or not world3_open
-	world3_lock.visible = not world3_open
+	background.texture = WORLD_BACKGROUNDS[mini(current_world, WORLD_BACKGROUNDS.size() - 1)]
 
-	world1.disabled = not can_control
+	# --- Onglets des mondes ---
+	for world in WORLD_TABS:
+		var button: Button = world_buttons[world]
+		var exists: bool = Session.has_world(world)
+		button.visible = exists
+		if not exists:
+			if world_locks.has(world):
+				world_locks[world].visible = false
+			continue
 
-	# L'onglet actif est blanc, l'autre est grisé.
-	world1.modulate = Color.WHITE if current_world == 0 else Color(0.6, 0.6, 0.6)
-	world2.modulate = Color.WHITE if current_world == 1 else Color(0.6, 0.6, 0.6)
-	world3.modulate = Color.WHITE if current_world == 2 else Color(0.6, 0.6, 0.6)
+		var open: bool = Session.is_world_unlocked(world)
+		button.text = Session.world_name(world)
+		button.disabled = not can_control or not open
+		button.modulate = Color.WHITE if world == current_world else Color(0.6, 0.6, 0.6)
+		if world_locks.has(world):
+			world_locks[world].visible = not open
+
+	# --- Cartes des niveaux ---
+	var world_level_count := Session.world_levels(current_world).size()
+	if world_level_count == 0:
+		current_level = 0
+	elif current_level >= world_level_count:
+		current_level = world_level_count - 1
 
 	for i in level_buttons.size():
-		# Une case n'est jouable que si sa paire de scènes existe ET qu'elle
-		# est débloquée. Les niveaux 4-6 restent donc verrouillés pour l'instant.
-		var open: bool = _level_exists(i) and Session.is_level_unlocked(current_world, i)
-		var button: Button = level_buttons[i]  # La carte en cours de mise à jour.
+		var button: Button = level_buttons[i]
+		var lock: TextureRect = level_locks[i]
 
+		# Seules les LEVELS_PER_WORLD premières cartes sont utilisées.
+		if i >= LEVELS_PER_WORLD:
+			button.visible = false
+			lock.visible = false
+			continue
+
+		var info := Session.level_info(current_world, i)
+		if info.is_empty():
+			button.visible = false
+			lock.visible = false
+			continue
+
+		button.visible = true
+		var open: bool = Session.is_level_unlocked(current_world, i)
 		button.disabled = not can_control or not open
-		button.text = "Niveau %d" % (i + 1)
-		level_locks[i].visible = not open
+		button.text = str(info.get("level_name", "Niveau %d" % (i + 1)))
+		lock.visible = not open
 		button.modulate = Color.WHITE
 
 		# La carte choisie a une bordure dorée et un fond un peu plus clair.
@@ -148,25 +213,31 @@ func refresh() -> void:
 		card_styles[i].border_color = CARD_BORDER_SELECTED if selected else CARD_BORDER
 		card_styles[i].bg_color = CARD_BG_SELECTED if selected else CARD_BG
 
-	var can_launch: bool = _level_exists(current_level) \
+	var current_info := Session.level_info(current_world, current_level)
+	var can_launch: bool = not current_info.is_empty() \
 		and Session.is_level_unlocked(current_world, current_level)
 	launch.disabled = not can_control or not can_launch
 	back.disabled = not can_control
 
 	# Message d'aide adapté à la situation.
-	if not Session.is_world_unlocked(current_world):
-		hint.text = "Termine tous les niveaux du monde précédent."
-	elif not _level_exists(current_level):
+	if current_info.is_empty():
+		hint.text = "Ce niveau n'est pas encore disponible."
+	elif not Session.is_world_unlocked(current_world):
+		hint.text = "Termine les niveaux du monde précédent."
+	elif not Session.has_scene(str(current_info.get("scene_code", ""))):
 		hint.text = "Ce niveau n'est pas encore disponible."
 	elif not Session.is_level_unlocked(current_world, current_level):
 		hint.text = "Termine le niveau précédent pour débloquer celui-ci."
 	else:
-		hint.text = "Choisis un niveau de %s." % WORLD_NAMES[current_world]
+		hint.text = "Choisis un niveau de %s." % Session.world_name(current_world)
 
 
-# Vérifie qu'une paire de scènes existe bien pour cet index de niveau.
-func _level_exists(level: int) -> bool:
-	return level >= 0 and level < Level.LEVELS.size()
+# Premier monde présent en base.
+func _first_world() -> int:
+	for world in WORLD_TABS:
+		if Session.has_world(world):
+			return world
+	return 0
 
 
 # Étape 1 : écrire le choix dans Session. Étape 2 : ouvrir level.tscn.
@@ -174,18 +245,20 @@ func _level_exists(level: int) -> bool:
 func on_launch_pressed() -> void:
 	if not Session.is_local_master():
 		return
-	if not _level_exists(current_level):
+	var info := Session.level_info(current_world, current_level)
+	if info.is_empty():
 		return
 	if not Session.is_level_unlocked(current_world, current_level):
 		return
 
-	Session.selected_world = current_world
-	Session.selected_level = current_level
+	var scene_code := str(info.get("scene_code", ""))
+	if not Session.select_scene(scene_code):
+		return
 
 	if Session.has_network_peer():
-		Session.request_start_game.rpc_id(1, current_world, current_level)
+		Session.request_start_game.rpc_id(1, scene_code)
 	else:
-		get_tree().change_scene_to_file("res://Scenes/level.tscn")
+		get_tree().change_scene_to_file(Session.GAME_SCENE)
 
 
 # Bouton Retour : revient au menu d'attente (synchronisé en réseau).
@@ -193,6 +266,6 @@ func on_back_pressed() -> void:
 	if not Session.is_local_master():
 		return
 	if Session.has_network_peer():
-		Session.request_scene_change.rpc_id(1, "res://Scenes/waiting_menu.tscn")
+		Session.request_scene_change.rpc_id(1, Session.WAITING_SCENE)
 	else:
-		get_tree().change_scene_to_file("res://Scenes/waiting_menu.tscn")
+		get_tree().change_scene_to_file(Session.WAITING_SCENE)

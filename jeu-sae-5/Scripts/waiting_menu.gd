@@ -51,6 +51,8 @@ func _ready() -> void:
 	if Session.has_network_peer() and not multiplayer.is_server():
 		Session.request_lobby_state.rpc_id(1)
 
+	# Charge la progression du duo pour savoir quel niveau lancer par défaut.
+	Session.refresh_progress()
 	refresh()
 
 
@@ -86,6 +88,9 @@ func _on_lobby_state_changed(p1_connected: bool, p2_connected: bool, local_is_ma
 	swap_pending = false
 
 	_handle_card_order(swapped)
+	# Un nouveau partenaire vient peut-être d'arriver : recharge la progression
+	# du duo (elle dépend des deux comptes).
+	Session.refresh_progress()
 	refresh()
 
 
@@ -185,9 +190,14 @@ func _on_play_pressed() -> void:
 		push_warning("Scène de jeu introuvable : %s" % GAME_SCENE)
 		return
 
+	Session.ensure_selected_scene()
+	if Session.selected_scene_code.is_empty():
+		push_warning("Aucun niveau disponible pour lancer la partie.")
+		return
+
 	if Session.has_network_peer():
 		# Le serveur prévient les deux clients et mémorise le niveau choisi.
-		Session.request_start_game.rpc_id(1, Session.selected_world, Session.selected_level)
+		Session.request_start_game.rpc_id(1, Session.selected_scene_code)
 	else:
 		get_tree().change_scene_to_file(GAME_SCENE)
 

@@ -35,15 +35,24 @@ text = "Reprendre
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 focus_neighbor_top = NodePath("../resume")
-focus_neighbor_bottom = NodePath("../quit")
+focus_neighbor_bottom = NodePath("../menu")
 theme_override_fonts/font = ExtResource("1_emv3i")
 theme_override_font_sizes/font_size = 32
 text = "Options"
 
+[node name="menu" type="Button" parent="CenterContainer/VBoxContainer" unique_id=884201337]
+custom_minimum_size = Vector2(320, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../setting")
+focus_neighbor_bottom = NodePath("../quit")
+theme_override_fonts/font = ExtResource("1_emv3i")
+theme_override_font_sizes/font_size = 32
+text = "Revenir au menu"
+
 [node name="quit" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1245030273]
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
-focus_neighbor_top = NodePath("../setting")
+focus_neighbor_top = NodePath("../menu")
 focus_neighbor_bottom = NodePath("../resume")
 theme_override_fonts/font = ExtResource("1_emv3i")
 theme_override_font_sizes/font_size = 32
@@ -51,4 +60,5 @@ text = "Quitter"
 
 [connection signal="pressed" from="CenterContainer/VBoxContainer/resume" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/setting" to="." method="_on_setting_pressed"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/menu" to="." method="_on_menu_pressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/quit" to="." method="_on_quit_pressed"]
