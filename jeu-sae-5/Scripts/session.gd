@@ -381,7 +381,7 @@ const API_MAX_ATTEMPTS := 4
 const API_RETRY_DELAY := 1.5
 
 # File d'attente des niveaux à envoyer à l'API (le serveur seulement).
-var _report_queue: Array[String] = []
+var _report_queue: Array[Dictionary] = []
 var _report_busy := false
 var _report_attempts := 0
 
@@ -417,10 +417,11 @@ func reset_progress() -> void:
 	_progress_duo_key = ""
 
 
-# Numéro global à partir duquel un niveau est disponible. Le premier niveau
-# est toujours jouable, même sans aucune progression enregistrée.
+# Numéro global à partir duquel un niveau est disponible. Le niveau 1 est
+# toujours jouable, et le niveau suivant le dernier complété est débloqué
+# (même s'il n'a pas encore été terminé).
 func available_ordinal() -> int:
-	return maxi(1, max_reached_level)
+	return maxi(1, max_reached_level + 1)
 
 
 func level_info(world: int, level: int) -> Dictionary:
@@ -641,24 +642,20 @@ func _resume_pending_progress() -> void:
 		refresh_progress()
 
 
-# Enregistre le chargement d'un niveau. En réseau, seul le serveur écrit en
-# base : il connaît toujours les deux comptes du duo. Les clients mettent juste
-# à jour leur affichage local. Une seule demande part à la fois, dans l'ordre.
-func report_level_reached(scene_code: String) -> void:
-	if scene_code.is_empty():
+# Enregistre une réussite de niveau avec son temps réel (ms). En réseau, seul
+# le serveur écrit en base : il connaît toujours les deux comptes du duo.
+# Le déblocage est dérivé des complétions réelles (plus de temps factice).
+func report_level_completed(scene_code: String, time_ms: int) -> void:
+	if scene_code.is_empty() or time_ms <= 0:
 		return
 
-	# Affichage optimiste sur tous les pairs (le niveau est bien atteint).
+	# Affichage optimiste local (le niveau est réussi).
 	note_scene_reached(scene_code)
 
-	if not has_network_peer():
+	if not has_network_peer() or not multiplayer.is_server():
 		return
 
-	if not multiplayer.is_server():
-		return
-
-	# Au démarrage du serveur, aucun joueur n'est encore là : inutile
-	# d'enregistrer le niveau par défaut chargé par la scène de jeu.
+	# Au démarrage du serveur, aucun joueur n'est encore là : inutile d'écrire.
 	if multiplayer.get_peers().is_empty():
 		return
 
@@ -667,8 +664,15 @@ func report_level_reached(scene_code: String) -> void:
 		_report_queue.clear()
 		_report_attempts = 0
 		_report_duo_key = key
-	_report_queue.append(scene_code)
+	_report_queue.append({"scene_code": scene_code, "time_ms": time_ms})
 	_flush_report_queue()
+
+
+# Compat : ancien point d'entrée (chargement de niveau). On ne poste plus de
+# temps factice ; la progression se met à jour à la vraie complétion.
+func report_level_reached(_scene_code: String) -> void:
+	# Intentionnellement vide côté écriture : le déblocage vient des complétions.
+	pass
 
 
 # Clé stable identifiant le duo courant ("" si les comptes ne sont pas connus).
@@ -683,15 +687,10 @@ func _flush_report_queue() -> void:
 	if _report_busy or _report_queue.is_empty():
 		return
 
-	# Les comptes des deux joueurs peuvent arriver un peu après le chargement :
-	# on garde la file et on la videra dès qu'ils seront connus (voir
-	# register_identity).
 	var ids := duo_account_ids()
 	if ids.size() != 2:
 		return
 
-	# Si un autre duo s'est formé entre-temps, les niveaux en attente ne lui
-	# appartiennent pas : on les jette.
 	var key := _duo_key()
 	if not _report_duo_key.is_empty() and _report_duo_key != key:
 		_report_queue.clear()
@@ -700,26 +699,29 @@ func _flush_report_queue() -> void:
 	_report_duo_key = key
 
 	_report_busy = true
-	var scene_code: String = _report_queue.pop_front()
+	var item: Dictionary = _report_queue.pop_front()
+	var scene_code: String = str(item.get("scene_code", ""))
+	var time_ms: int = int(item.get("time_ms", 0))
 	var payload := {
 		"player1_id": ids[0],
 		"player2_id": ids[1],
 		"scene_code": scene_code,
 		"past_player_id": past_account_id(),
+		"time_ms": time_ms,
 	}
 	var http := HTTPRequest.new()
 	http.timeout = 8.0
 	add_child(http)
-	http.request_completed.connect(_on_progress_reported.bind(http, scene_code))
+	http.request_completed.connect(_on_completion_reported.bind(http, item))
 	var err := http.request(
-		LOBBY_URL + "/progress",
+		LOBBY_URL + "/completions",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify(payload)
 	)
 	if err != OK:
 		http.queue_free()
-		_retry_or_drop_report(scene_code, 0)
+		_retry_or_drop_report(item, 0)
 
 
 # Une erreur réseau ou serveur (5xx) peut être passagère : on retente quelques
@@ -730,15 +732,15 @@ func _is_transient_failure(result: int, response_code: int) -> bool:
 	return response_code == 408 or response_code == 429 or response_code >= 500
 
 
-func _retry_or_drop_report(scene_code: String, response_code: int) -> void:
+func _retry_or_drop_report(item: Dictionary, response_code: int) -> void:
 	if _report_attempts < API_MAX_ATTEMPTS:
 		_report_attempts += 1
-		_report_queue.push_front(scene_code)
+		_report_queue.push_front(item)
 		_retry_flush_later()  # garde _report_busy = true pendant l'attente
 		return
 	_report_attempts = 0
 	_report_busy = false
-	push_warning("Impossible d'enregistrer la progression (HTTP %d)." % response_code)
+	push_warning("Impossible d'enregistrer la complétion (HTTP %d)." % response_code)
 	call_deferred("_flush_report_queue")
 
 
@@ -748,10 +750,10 @@ func _retry_flush_later() -> void:
 	_flush_report_queue()
 
 
-func _on_progress_reported(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest, scene_code: String) -> void:
+func _on_completion_reported(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest, item: Dictionary) -> void:
 	http.queue_free()
 
-	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+	if result == HTTPRequest.RESULT_SUCCESS and response_code == 201:
 		_report_attempts = 0
 		var data = JSON.parse_string(body.get_string_from_utf8())
 		if typeof(data) == TYPE_DICTIONARY:
@@ -764,13 +766,13 @@ func _on_progress_reported(result: int, response_code: int, _headers: PackedStri
 		return
 
 	if _is_transient_failure(result, response_code):
-		_retry_or_drop_report(scene_code, response_code)
+		_retry_or_drop_report(item, response_code)
 		return
 
 	# Erreur définitive : on abandonne ce niveau pour ne pas bloquer la file.
 	_report_attempts = 0
 	_report_busy = false
-	push_warning("Impossible d'enregistrer la progression (HTTP %d)." % response_code)
+	push_warning("Impossible d'enregistrer la complétion (HTTP %d)." % response_code)
 	call_deferred("_flush_report_queue")
 
 

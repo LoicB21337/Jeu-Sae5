@@ -161,13 +161,8 @@ app.post('/register', requireKey, async (req, res) => {
 // ---------------------------------------------------------------------------
 // Progression des duos.
 // Un duo est identifié par ses deux joueurs, dans n'importe quel ordre.
-// Tant que les temps ne sont pas branchés, le simple fait de charger un
-// niveau est enregistré comme une réussite avec un temps factice. On ne
-// garde que le niveau le plus avancé : la progression d'un duo est le
-// maximum atteint, pas une suite de niveaux terminés.
+// La progression est dérivée des niveaux réellement réussis (completions).
 // ---------------------------------------------------------------------------
-
-const REACHED_TIME_MS = 1;
 
 const ORDERED_LEVELS_SQL = `
   SELECT o.level_id,
@@ -228,7 +223,8 @@ app.get('/progress', requireKey, async (req, res) => {
       (max, row) => (row.reached ? Math.max(max, row.ordinal) : max),
       0
     );
-    const availableUpTo = Math.max(1, maxReached);
+    // Le niveau suivant le dernier complété est jouable (niveau 1 toujours dispo).
+    const availableUpTo = Math.max(1, maxReached + 1);
     const levels = rows.map((row) => ({
       level_id: row.level_id,
       world_id: row.world_id,
@@ -249,13 +245,16 @@ app.get('/progress', requireKey, async (req, res) => {
   }
 });
 
-// POST /progress : mémorise le niveau chargé par un duo.
-// N'enregistre que si c'est un nouveau niveau maximum.
-app.post('/progress', requireKey, async (req, res) => {
+// POST /completions : enregistre une réussite de niveau avec le temps réel.
+// Le déblocage du niveau suivant est déduit des complétions (best_times_v /
+// unlocked_levels_v) : on ne stocke plus de temps factice au chargement.
+app.post('/completions', requireKey, async (req, res) => {
   const body = req.body || {};
   const ids = duoPlayerIds(body);
   const sceneCode = typeof body.scene_code === 'string' ? body.scene_code.trim() : '';
-  if (!ids || !sceneCode || sceneCode.length > 100) {
+  const timeMs = positiveInt(body.time_ms);
+
+  if (!ids || !sceneCode || sceneCode.length > 100 || timeMs === null) {
     return res.status(400).json({ error: 'invalid_body' });
   }
 
@@ -278,48 +277,35 @@ app.post('/progress', requireKey, async (req, res) => {
     );
     const duoId = duoRows[0].duo_id;
 
-    const { rows: levelRows } = await client.query(
-      `WITH ordered_levels AS (${ORDERED_LEVELS_SQL})
-       SELECT level_id, ordinal
-       FROM ordered_levels
-       WHERE scene_code = $1`,
-      [sceneCode]
+    const { rows } = await client.query(
+      'SELECT record_completion($1, $2, $3, $4) AS best_time_ms',
+      [duoId, sceneCode, timeMs, pastPlayerId]
     );
-    if (levelRows.length === 0) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'level_not_found' });
-    }
-    const { ordinal } = levelRows[0];
 
     const { rows: progressRows } = await client.query(
-      `WITH ordered_levels AS (${ORDERED_LEVELS_SQL})
-       SELECT coalesce(max(ol.ordinal), 0)::int AS max_reached
-       FROM ordered_levels ol
-       JOIN completions c ON c.level_id = ol.level_id
-       WHERE c.duo_id = $1`,
+      `WITH ordered_levels AS (${ORDERED_LEVELS_SQL}),
+       reached AS (
+         SELECT max(ol.ordinal)::int AS max_reached
+         FROM ordered_levels ol
+         JOIN completions c ON c.level_id = ol.level_id
+         WHERE c.duo_id = $1
+       )
+       SELECT coalesce((SELECT max_reached FROM reached), 0) AS max_reached`,
       [duoId]
     );
-    let maxReached = progressRows[0].max_reached;
-
-    if (ordinal > maxReached + 1) {
-      await client.query('ROLLBACK');
-      return res.status(409).json({ error: 'level_locked' });
-    }
-
-    if (ordinal > maxReached) {
-      await client.query(
-        'SELECT record_completion($1, $2, $3, $4)',
-        [duoId, sceneCode, REACHED_TIME_MS, pastPlayerId]
-      );
-      maxReached = ordinal;
-    }
 
     await client.query('COMMIT');
-    return res.json({ duo_id: duoId, max_reached_level: maxReached });
+    return res.status(201).json({
+      duo_id: duoId,
+      max_reached_level: progressRows[0].max_reached,
+      best_time_ms: rows[0].best_time_ms,
+    });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     if (err.code === '23514') {
-      return res.status(409).json({ error: 'level_locked' });
+      // Contrainte CHECK (temps) ou trigger "niveau non débloqué".
+      const msg = /débloqué/.test(err.message || '') ? 'level_locked' : 'invalid_time';
+      return res.status(409).json({ error: msg });
     }
     if (err.code === 'P0002') {
       return res.status(404).json({ error: 'level_not_found' });
@@ -328,6 +314,34 @@ app.post('/progress', requireKey, async (req, res) => {
     return res.status(500).json({ error: 'db_error' });
   } finally {
     client.release();
+  }
+});
+
+// GET /rankings : classement d'un niveau par meilleur temps (vue level_rankings_v).
+app.get('/rankings', requireKey, async (req, res) => {
+  const sceneCode = typeof req.query.scene_code === 'string' ? req.query.scene_code.trim() : '';
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 200);
+  if (!sceneCode || sceneCode.length > 100) {
+    return res.status(400).json({ error: 'invalid_scene' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT ranking,
+              first_player_nickname,
+              second_player_nickname,
+              best_time_ms,
+              completion_count
+       FROM level_rankings_v
+       WHERE scene_code = $1
+       ORDER BY ranking, best_time_ms
+       LIMIT $2`,
+      [sceneCode, limit]
+    );
+    return res.json({ scene_code: sceneCode, rankings: rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'db_error' });
   }
 });
 

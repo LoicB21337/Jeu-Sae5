@@ -342,6 +342,37 @@ async function proxyProgress(req, res, method) {
 app.get('/progress', (req, res) => proxyProgress(req, res, 'GET'));
 app.post('/progress', (req, res) => proxyProgress(req, res, 'POST'));
 
+// Complétions (temps réel) et classements : même relais transparent.
+async function proxyServices(req, res, path, method) {
+  if (!SERVICES_URL) {
+    return res.status(503).json({ error: 'services_unavailable' });
+  }
+  const queryIndex = req.originalUrl.indexOf('?');
+  const query = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
+  try {
+    const upstream = await fetch(`${SERVICES_URL}${path}${query}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: method === 'POST' ? JSON.stringify(req.body || {}) : undefined,
+      signal: AbortSignal.timeout(5000),
+    });
+    const text = await upstream.text();
+    res.status(upstream.status);
+    if (!text) return res.end();
+    try {
+      return res.json(JSON.parse(text));
+    } catch {
+      return res.send(text);
+    }
+  } catch (err) {
+    log(null, `échec ${path} : ${err.message}`);
+    return res.status(502).json({ error: 'services_unreachable' });
+  }
+}
+
+app.post('/completions', (req, res) => proxyServices(req, res, '/completions', 'POST'));
+app.get('/rankings', (req, res) => proxyServices(req, res, '/rankings', 'GET'));
+
 const roomInfo = (r) => ({ code: r.code, host: PUBLIC_HOST, port: r.port, ready: r.ready });
 
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size, warm: warmRooms.length }));

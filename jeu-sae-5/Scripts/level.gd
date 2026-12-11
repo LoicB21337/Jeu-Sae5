@@ -29,6 +29,10 @@ var _ready_peers: Array[int] = []
 # Empêche l'enchaînement automatique si un joueur se déconnecte pendant la
 # petite pause entre deux niveaux.
 var _advance_aborted := false
+
+# Chrono de niveau (autorité serveur). Démarré au chargement, arrêté à la fin.
+var _run_started_ms: int = 0
+var _run_finished: bool = false
 var shown_side: Level.Side = Side.NONE
 var _camera_player: Player = null
 
@@ -133,6 +137,7 @@ func _load_level_local(level: int) -> void:
 	reset_level()
 	loading = false
 	_advance_aborted = false
+	_run_finished = false
 	current_level = level
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")
@@ -150,10 +155,10 @@ func _load_level_local(level: int) -> void:
 	present_world.connect("remove_flag", _remove_flag)
 	_update_viewports()
 
-	# La progression est enregistrée dès que le niveau est chargé, pas à la
-	# fin : le duo a bien atteint ce niveau. En réseau, c'est le serveur qui
-	# écrit en base (il connaît toujours les deux comptes).
-	Session.report_level_reached(scene_code)
+	# Départ du chrono (autorité serveur) : mesure le temps de la run du niveau.
+	# Pas d'écriture en base au chargement : la complétion est enregistrée à la
+	# fin avec le temps réel (voir _process).
+	_run_started_ms = Time.get_ticks_msec()
 
 
 # Charge une scène de niveau depuis son chemin et l'ajoute au bon SubViewport.
@@ -342,6 +347,11 @@ func _process(_delta: float) -> void:
 	if present_world.get_finished() and past_world.get_finished():
 		loading = true
 		_advance_aborted = false
+		# Enregistre la réussite une seule fois, avec le temps réel (ms).
+		if not _run_finished:
+			_run_finished = true
+			var elapsed_ms := maxi(1, int(Time.get_ticks_msec() - _run_started_ms))
+			Session.report_level_completed(Session.scene_code_at(current_level), elapsed_ms)
 		var next_level: int = present_world.get_next_level()
 		await get_tree().create_timer(2).timeout
 
