@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c2scoresmenu01"]
+[gd_scene format=3 uid="uid://c1jsl1qktsuto"]
 
 [ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
 [ext_resource type="Script" uid="uid://nj5pv2aejrp4" path="res://Scripts/scores_menu.gd" id="2_script"]
