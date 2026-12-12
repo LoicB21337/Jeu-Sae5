@@ -1,18 +1,18 @@
-[gd_scene format=4 uid="uid://smcarmgwkj0m"]
+[gd_scene format=4 uid="uid://dcuoalahp20jc"]
 
-[ext_resource type="PackedScene" uid="uid://ciho6evalo7og" path="res://Scenes/background_layer_two.tscn" id="1_oruuk"]
-[ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="2_u0v47"]
-[ext_resource type="Texture2D" uid="uid://d22773p4u85x" path="res://Assets/world_tileset.png" id="3_l10bo"]
-[ext_resource type="PackedScene" uid="uid://b5dwrc5snbae1" path="res://Scenes/start_portal.tscn" id="4_u0v47"]
-[ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="5_l10bo"]
-[ext_resource type="PackedScene" uid="uid://l8s1kx54tdk7" path="res://Scenes/gate.tscn" id="6_rjmng"]
-[ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="7_xru1x"]
-[ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="8_grrwj"]
+[ext_resource type="PackedScene" uid="uid://ciho6evalo7og" path="res://Scenes/background_layer_two.tscn" id="1_h3q0j"]
+[ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="2_n2m3q"]
+[ext_resource type="Texture2D" uid="uid://d22773p4u85x" path="res://Assets/world_tileset.png" id="3_inx62"]
+[ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="4_inx62"]
+[ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="5_6db54"]
+[ext_resource type="PackedScene" uid="uid://l8s1kx54tdk7" path="res://Scenes/gate.tscn" id="6_6db54"]
+[ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="6_xlnm3"]
+[ext_resource type="PackedScene" uid="uid://b5dwrc5snbae1" path="res://Scenes/start_portal.tscn" id="7_pji60"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_rjmng"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rjmng"]
-texture = ExtResource("3_l10bo")
+texture = ExtResource("3_inx62")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:0/0 = 0
@@ -192,7 +192,7 @@ sources/0 = SubResource("TileSetAtlasSource_rjmng")
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("1_oruuk")]
 visible = false
 
-[node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_u0v47")]
+[node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_n2m3q")]
 position = Vector2(201, 281)
 collision_layer = 0
 collision_mask = 4
@@ -212,23 +212,23 @@ _spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
 spawn_path = NodePath("../Players")
 spawn_limit = 1
 
-[node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("4_u0v47")]
+[node name="start_portal" parent="." unique_id=595913575 instance=ExtResource("7_pji60")]
 position = Vector2(-55, 2)
 
-[node name="button" parent="." unique_id=482481269 instance=ExtResource("5_l10bo")]
+[node name="button" parent="." unique_id=482481269 instance=ExtResource("4_inx62")]
 position = Vector2(-8, 24)
 
-[node name="gate" parent="." unique_id=535900573 instance=ExtResource("6_rjmng")]
+[node name="gate" parent="." unique_id=535900573 instance=ExtResource("6_6db54")]
 position = Vector2(8, 192)
 
-[node name="button2" parent="." unique_id=327781982 instance=ExtResource("5_l10bo")]
+[node name="button2" parent="." unique_id=327781982 instance=ExtResource("4_inx62")]
 position = Vector2(312, 232)
 
-[node name="button3" parent="." unique_id=395693737 instance=ExtResource("5_l10bo")]
+[node name="button3" parent="." unique_id=395693737 instance=ExtResource("4_inx62")]
 position = Vector2(456, 216)
 
-[node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("7_xru1x")]
+[node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("6_xlnm3")]
 position = Vector2(1080, 0)
 
-[node name="pressure_plate" parent="." unique_id=2096887541 instance=ExtResource("8_grrwj")]
+[node name="pressure_plate" parent="." unique_id=2096887541 instance=ExtResource("5_6db54")]
 position = Vector2(888, 24)
