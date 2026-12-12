@@ -16,6 +16,7 @@ func _ready() -> void:
 	_apply_focus_style()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	http.request_completed.connect(_on_room_response)
 
 	# Sans timeout, un lobby qui ne répond pas laisse les boutons désactivés
@@ -25,6 +26,13 @@ func _ready() -> void:
 	_refresh_login_state()
 	_apply_badge_style()
 	_update_user_badge()
+
+	# Affiche le motif d'un éventuel retour forcé (compte déjà utilisé…).
+	# On le garde dans Session : le menu d'attente peut encore devoir l'afficher
+	# si la déconnexion a été traitée juste avant son ouverture.
+	if not Session.last_error.is_empty():
+		status.text = Session.last_error
+
 	if Session.is_logged_in():
 		play.grab_focus.call_deferred()
 	else:
@@ -90,6 +98,7 @@ func _on_play_pressed() -> void:
 	if not Session.is_logged_in():
 		status.text = "Connecte-toi pour jouer."
 		return
+	Session.last_error = ""
 	pending_slot = 1
 	_set_busy(true, "Création de la salle…")
 	var err := http.request(Session.LOBBY_URL + "/rooms", ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}")
@@ -101,6 +110,7 @@ func _on_join_pressed() -> void:
 	if not Session.is_logged_in():
 		status.text = "Connecte-toi pour jouer."
 		return
+	Session.last_error = ""
 	var code := code_input.text.strip_edges().to_upper()
 	if code.is_empty():
 		status.text = "Saisis un code de salle."
@@ -148,6 +158,16 @@ func _on_connected() -> void:
 
 func _on_failed() -> void:
 	_fail("Connexion au serveur de jeu échouée.")
+
+
+# Le serveur a coupé la connexion (ex. compte déjà utilisé dans la salle).
+func _on_server_disconnected() -> void:
+	if Session.has_network_peer():
+		multiplayer.multiplayer_peer = null
+	var reason: String = Session.last_error
+	if reason.is_empty():
+		reason = "Connexion au serveur de jeu interrompue."
+	_set_busy(false, reason)
 
 
 func _fail(message: String) -> void:

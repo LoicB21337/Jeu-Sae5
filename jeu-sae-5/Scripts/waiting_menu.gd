@@ -15,6 +15,13 @@ const MENU_SCENE := "res://Scenes/main_menu.tscn"
 @onready var player2_status: Label = $Center/Players/Player2/Player2Box/Player2Status
 @onready var play: Button = $Center/Buttons/Play
 @onready var choose_level: Button = $Center/Buttons/ChooseLevel
+@onready var message: Label = $Center/Message
+
+# Message affiché quand deux sessions utilisent le même compte.
+const DUPLICATE_ACCOUNT_MESSAGE := "Impossible de jouer : les deux sessions utilisent le même compte."
+
+# Empêche de traiter deux fois un départ (refus serveur + déconnexion).
+var _leaving: bool = false
 
 # État affiché. En réseau, il vient du serveur ; hors réseau, il sert au test local.
 var player1_connected: bool = true
@@ -39,6 +46,17 @@ func _ready() -> void:
 
 	if not Session.lobby_state_changed.is_connected(_on_lobby_state_changed):
 		Session.lobby_state_changed.connect(_on_lobby_state_changed)
+	if not Session.session_rejected.is_connected(_on_session_rejected):
+		Session.session_rejected.connect(_on_session_rejected)
+	if not Session.start_refused.is_connected(_on_start_refused):
+		Session.start_refused.connect(_on_start_refused)
+	if not multiplayer.server_disconnected.is_connected(_on_server_disconnected):
+		multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+	# Le refus a pu arriver juste avant l'ouverture de cet écran.
+	if not Session.last_error.is_empty():
+		_on_session_rejected(Session.last_error)
+		return
 
 	# Scene lancée seule (sans passer par le menu) : on se considère joueur 1
 	# et on simule la présence du second joueur pour pouvoir tester l'interface.
@@ -73,11 +91,17 @@ func refresh() -> void:
 	player2_status.text = "Connecté" if player2_connected else "En attente…"
 
 	var both_connected := player1_connected and player2_connected
-	var can_control := both_connected and is_master
+	var duplicate_account: bool = Session.has_duplicate_accounts()
+	var can_control := both_connected and is_master and not duplicate_account
 
 	play.disabled = not can_control
 	choose_level.disabled = not can_control
 	swap_button.disabled = not can_control or swap_pending or animating_swap
+
+	if duplicate_account:
+		_show_message(DUPLICATE_ACCOUNT_MESSAGE)
+	elif message.text == DUPLICATE_ACCOUNT_MESSAGE:
+		_show_message("")
 
 
 # État reçu du serveur : met à jour les statuts, le contrôle et l'ordre des cartes.
@@ -217,13 +241,57 @@ func _on_choose_level_pressed() -> void:
 		get_tree().change_scene_to_file(SELECTION_SCENE)
 
 
-func _on_back_pressed() -> void:
-	# On quitte la salle : sinon la connexion reste active en arrière-plan.
+# Affiche (ou masque) un message sous le panneau de la salle.
+func _show_message(text: String) -> void:
+	message.text = text
+	message.visible = not text.is_empty()
+
+
+# Le serveur a refusé cette session : prévenir puis revenir au menu principal.
+func _on_session_rejected(reason: String) -> void:
+	if _leaving:
+		return
+	Session.last_error = reason
+	_show_message(reason)
+
+	# Laisse le temps de lire le message avant de quitter la salle.
+	await get_tree().create_timer(1.5).timeout
+	_leave_to_menu()
+
+
+# Le serveur refuse le lancement de la partie (comptes identiques ou pas
+# encore vérifiés). On garde le joueur dans la salle pour qu'il réessaie.
+func _on_start_refused(reason: String) -> void:
+	if _leaving:
+		return
+	_show_message(reason)
+
+
+# Coupure inattendue : on revient au menu avec un message si le serveur n'a
+# pas déjà expliqué la raison (cas d'un refus de compte).
+func _on_server_disconnected() -> void:
+	if _leaving:
+		return
+	if Session.last_error.is_empty():
+		Session.last_error = "Connexion au serveur interrompue."
+	_leave_to_menu()
+
+
+# Ferme la connexion puis revient au menu principal, sans laisser de pair
+# réseau actif en arrière-plan.
+func _leave_to_menu() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	if Session.has_network_peer():
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
 	Session.reset_lobby()
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _on_back_pressed() -> void:
+	_leave_to_menu()
 
 
 func _on_room_code_pressed() -> void:

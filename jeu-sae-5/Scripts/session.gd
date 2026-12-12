@@ -20,6 +20,10 @@ var player_name: String = ""
 # Identifiant du joueur en base (0 = pas connecté), rempli par l'écran de connexion.
 var player_id: int = 0
 
+# Dernier message d'erreur à afficher une seule fois dans le menu principal
+# (par exemple quand le serveur refuse une session en double).
+var last_error: String = ""
+
 
 # Vrai quand un compte a été validé par le serveur : les boutons Jouer et
 # Rejoindre restent désactivés tant que ce n'est pas le cas.
@@ -136,6 +140,11 @@ var _players: Array[int] = []
 # Le serveur le tient à jour, puis le diffuse avec l'état de la salle.
 var _db_ids: Dictionary = {}
 
+# Émis chez le client quand le serveur refuse sa session (compte déjà utilisé
+# par l'autre joueur de la salle).
+signal session_rejected(reason: String)
+signal start_refused(reason: String)
+
 
 # --- Côté serveur ---------------------------------------------------------
 
@@ -216,11 +225,63 @@ func register_identity(account_id: int, _nickname: String) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0 or account_id <= 0:
 		return
+
+	# Un compte ne peut occuper qu'une seule place : sinon deux sessions du
+	# même joueur pourraient jouer ensemble. Le pair qui arrive en second est
+	# refusé et déconnecté ; le premier garde sa place dans la salle.
+	for peer in _db_ids:
+		if int(peer) != sender and int(_db_ids[peer]) == account_id:
+			_reject_duplicate_account(sender, account_id)
+			return
+
 	_db_ids[sender] = account_id
 	_broadcast_lobby_state()
 	# Les deux comptes sont peut-être maintenant connus : envoie les niveaux
 	# atteints qui attendaient dans la file.
 	call_deferred("_flush_report_queue")
+
+
+# Refuse une session qui réutilise le compte déjà présent dans la salle.
+func _reject_duplicate_account(peer_id: int, account_id: int) -> void:
+	push_warning("Compte %d déjà connecté : session du pair %d refusée." % [account_id, peer_id])
+
+	# Retire immédiatement la place pour que la partie ne puisse pas démarrer
+	# entre le moment du refus et la déconnexion effective du pair.
+	remove_player(peer_id)
+
+	notify_session_rejected.rpc_id(peer_id, "Ce compte est déjà connecté dans cette salle.")
+	_disconnect_peer_later(peer_id)
+
+
+# Laisse le temps au RPC de refus d'arriver avant de couper la connexion.
+func _disconnect_peer_later(peer_id: int) -> void:
+	await get_tree().create_timer(0.25).timeout
+	if not has_network_peer() or not multiplayer.is_server():
+		return
+	if multiplayer.get_peers().has(peer_id):
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+
+
+# Serveur -> client refusé : affiche la raison puis quitte la salle.
+@rpc("authority", "call_remote", "reliable")
+func notify_session_rejected(reason: String) -> void:
+	last_error = reason
+	session_rejected.emit(reason)
+
+
+# Vrai si les deux places ont annoncé leur compte et que ces comptes diffèrent.
+func accounts_verified_distinct() -> bool:
+	var first := account_id_for_peer(player1_id)
+	var second := account_id_for_peer(player2_id)
+	return first > 0 and second > 0 and first != second
+
+
+# Vrai si les deux places utilisent le même compte (ne devrait jamais arriver
+# côté serveur, mais sert aussi à l'affichage défensif du menu d'attente).
+func has_duplicate_accounts() -> bool:
+	var first := account_id_for_peer(player1_id)
+	var second := account_id_for_peer(player2_id)
+	return first > 0 and second > 0 and first == second
 
 
 # Client -> serveur : demande l'état courant (à l'ouverture du menu d'attente).
@@ -813,9 +874,28 @@ func request_start_game(scene_code: String) -> void:
 		return
 	if master_id != 0 and sender != master_id:
 		return
+
+	# La partie n'est lancée que si les deux joueurs ont un compte connu et
+	# différent. Cela couvre aussi le cas où les identités arriveraient après
+	# la demande de lancement.
+	if not accounts_verified_distinct():
+		var reason: String
+		if has_duplicate_accounts():
+			reason = "Les deux sessions utilisent le même compte."
+		else:
+			reason = "Vérification des comptes en cours, réessaie dans un instant."
+		start_game_refused.rpc_id(sender, reason)
+		return
+
 	if not select_scene(scene_code):
 		return
 	start_game_remote.rpc(scene_code, GAME_SCENE)
+
+
+# Serveur -> client : refuse le lancement de la partie et explique pourquoi.
+@rpc("authority", "call_remote", "reliable")
+func start_game_refused(reason: String) -> void:
+	start_refused.emit(reason)
 
 
 # Serveur -> clients : mémorise le choix puis ouvre la scène de jeu.
