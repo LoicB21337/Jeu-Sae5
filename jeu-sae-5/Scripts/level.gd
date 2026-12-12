@@ -25,17 +25,18 @@ var loading := false
 
 # Pairs (côté serveur) ayant signalé que leur scène de niveau est prête.
 var _ready_peers: Array[int] = []
+
+# Empêche l'enchaînement automatique si un joueur se déconnecte pendant la
+# petite pause entre deux niveaux.
+var _advance_aborted := false
+
+# Chrono de niveau (autorité serveur). Démarré au chargement, arrêté à la fin.
+var _run_started_ms: int = 0
+var _run_finished: bool = false
 var shown_side: Level.Side = Side.NONE
 var _camera_player: Player = null
 
-const LEVELS := [
-		["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
-		["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
-		["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"],
-		["res://Scenes/world_four_present.tscn", "res://Scenes/world_four_past.tscn"],
-		["res://Scenes/world_five_present.tscn", "res://Scenes/world_five_past.tscn"],
-		["res://Scenes/world_six_present.tscn", "res://Scenes/world_six_past.tscn"]
-	]
+const SELECTION_SCENE := "res://Scenes/level_select.tscn"
 
 # Scène de niveau instanciée dans le SubViewport présent.
 var present_world: Node
@@ -92,9 +93,10 @@ func reset_level():
 	_update_viewports()
 
 
-# Niveau choisi dans le menu de sélection (0 = premier niveau de Level.LEVELS).
+# Index de la scène choisie dans le menu de sélection.
 func _selected_level() -> int:
-	var level := Session.selected_level
+	Session.ensure_selected_scene()
+	var level := Session.scene_index(Session.selected_scene_code)
 	if not _is_valid_level(level):
 		push_warning("Niveau sélectionné invalide (%d), retour au niveau 1." % level)
 		return 0
@@ -102,7 +104,9 @@ func _selected_level() -> int:
 
 
 func _is_valid_level(level: int) -> bool:
-	return level >= 0 and level < LEVELS.size()
+	if level < 0:
+		return false
+	return Session.has_scene(Session.scene_code_at(level))
 
 
 # Point d'entrée public : choisit le niveau et le fait charger partout.
@@ -124,11 +128,22 @@ func load_level(level: int) -> void:
 
 
 func _load_level_local(level: int) -> void:
+	var scene_code := Session.scene_code_at(level)
+	var paths: Array = Session.scene_paths(scene_code)
+	if paths.size() < 2:
+		push_error("Aucune scène branchée pour le niveau '%s'." % scene_code)
+		return
+
 	reset_level()
+	loading = false
+	_advance_aborted = false
+	_run_finished = false
 	current_level = level
-	var paths: Array = LEVELS[level]
 	present_world = _add_world(paths[0], "Present")
 	past_world = _add_world(paths[1], "Past")
+	# Un joueur vient d'être créé/reçu ou retiré : on réajuste l'écran visible.
+	present_world.players_changed.connect(_on_world_players_changed)
+	past_world.players_changed.connect(_on_world_players_changed)
 	# Flags
 	# PAST
 	flag_changed.connect(past_world._on_flag_changed)
@@ -139,6 +154,11 @@ func _load_level_local(level: int) -> void:
 	present_world.connect("add_flag", _add_flag)
 	present_world.connect("remove_flag", _remove_flag)
 	_update_viewports()
+
+	# Départ du chrono (autorité serveur) : mesure le temps de la run du niveau.
+	# Pas d'écriture en base au chargement : la complétion est enregistrée à la
+	# fin avec le temps réel (voir _process).
+	_run_started_ms = Time.get_ticks_msec()
 
 
 # Charge une scène de niveau depuis son chemin et l'ajoute au bon SubViewport.
@@ -153,7 +173,7 @@ func _add_world(path: String, node_name: String) -> Node:
 
 
 func _local_player() -> Player:
-	if not multiplayer.has_multiplayer_peer():
+	if multiplayer == null or not multiplayer.has_multiplayer_peer():
 		return null
 	for world in [present_world, past_world]:
 		if world == null:
@@ -182,7 +202,17 @@ func _local_side() -> Level.Side:
 	return Side.NONE
 
 
+func _on_world_players_changed() -> void:
+	# Pendant le démontage de la scène (retour au menu), le niveau n'est plus
+	# dans l'arbre et `multiplayer` devient null : on ignore ces signaux tardifs.
+	if not is_inside_tree() or multiplayer == null:
+		return
+	_update_viewports()
+
+
 func _update_viewports() -> void:
+	if not is_inside_tree() or multiplayer == null:
+		return
 	var side := _local_side()
 	if side != Side.NONE:
 		shown_side = side
@@ -205,6 +235,7 @@ func _on_peer_connected(_id: int) -> void:
 	# joueur via `_request_spawn` une fois leur monde chargé, ce qui évite
 	# d'envoyer des spawns vers des chemins de nœuds qui n'existent pas encore.
 	_sync_player_roles()
+	_update_viewports()
 
 
 # Aligne les rôles de jeu sur les places du lobby. Un échange Joueur 1/Joueur 2
@@ -216,11 +247,22 @@ func _sync_player_roles() -> void:
 
 # Retire le joueur qui s'est déconnecté, quel que soit le monde où il était.
 func _on_peer_disconnected(id: int) -> void:
+	_ready_peers.erase(id)
+	_advance_aborted = true
 	if present_world:
 		present_world._remove_player(id)
 	if past_world:
 		past_world._remove_player(id)
 	_sync_player_roles()
+	_update_viewports()
+
+	# S'il reste un joueur, il ne peut pas continuer seul : le serveur le
+	# renvoie au menu d'attente, où il attendra un nouveau partenaire.
+	if multiplayer == null:
+		return
+	if multiplayer.is_server() and not multiplayer.get_peers().is_empty():
+		loading = true  # Gèle l'avancement automatique de niveau côté serveur.
+		Session.change_scene_remote.rpc(Session.WAITING_SCENE)
 
 
 # Un monde demande à ajouter un flag : on transmet au changement centralisé.
@@ -236,6 +278,8 @@ func _remove_flag(flag: String) -> void:
 # Point d'entrée unique pour modifier un flag, côté serveur ou côté client.
 func _change_flag(flag: String, added: bool) -> void:
 	if flag.is_empty():
+		return
+	if multiplayer == null:
 		return
 	if multiplayer.is_server():
 		_apply_flag(flag, added)
@@ -291,21 +335,47 @@ func _apply_flag(flag: String, added: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	_update_viewports()
 	if loading or not present_world or not past_world:
+		return
+	# Le niveau peut survivre un court instant hors de l'arbre pendant un
+	# changement de scène : `multiplayer` est alors null.
+	if multiplayer == null:
 		return
 	# Seul le serveur décide du changement de niveau.
 	if not multiplayer.is_server():
 		return
 	if present_world.get_finished() and past_world.get_finished():
 		loading = true
-		var finished_level: int = current_level
+		_advance_aborted = false
+		# Enregistre la réussite une seule fois, avec le temps réel (ms).
+		if not _run_finished:
+			_run_finished = true
+			var elapsed_ms := maxi(1, int(Time.get_ticks_msec() - _run_started_ms))
+			Session.report_level_completed(Session.scene_code_at(current_level), elapsed_ms)
 		var next_level: int = present_world.get_next_level()
-		# Progression partagée par tous les clients (déblocage du sélecteur).
-		_mark_level_completed.rpc(finished_level)
 		await get_tree().create_timer(2).timeout
-		_load_level_remote.rpc(next_level)
-		loading = false
+
+		# Un joueur a quitté pendant la pause : on ne relance pas un niveau.
+		if _advance_aborted:
+			return
+
+		# Prochaine scène branchée : on l'enchaîne. Sinon (fin du contenu
+		# disponible), on revient au sélecteur au lieu de charger une scène
+		# incomplète.
+		if Session.has_scene(Session.scene_code_at(next_level)):
+			_load_level_remote.rpc(next_level)
+		else:
+			_return_to_selection()
+
+
+# Fin du contenu disponible : les clients retournent au sélecteur.
+# Le serveur garde sa scène de niveau (il ne change jamais de scène lui-même)
+# mais reste figé jusqu'au prochain chargement.
+func _return_to_selection() -> void:
+	if Session.has_network_peer():
+		Session.change_scene_remote.rpc(SELECTION_SCENE)
+	else:
+		get_tree().change_scene_to_file(SELECTION_SCENE)
 
 
 # Client -> serveur : signale que sa scène de niveau est chargée et demande le
@@ -342,17 +412,10 @@ func _load_level_remote(level: int) -> void:
 		push_error("Niveau invalide : %d" % level)
 		return
 	_load_level_local(level)
-	Session.selected_level = level
+	Session.select_scene(Session.scene_code_at(level))
 	# Le client demande son joueur seulement une fois son nouveau monde prêt.
 	if not multiplayer.is_server():
 		_request_spawn.rpc_id(1)
-
-
-# Serveur -> clients : mémorise le niveau terminé pour le menu de sélection.
-@rpc("authority", "call_local", "reliable")
-func _mark_level_completed(level: int) -> void:
-	if _is_valid_level(level):
-		Session.mark_completed(Session.selected_world, level)
 
 
 @rpc("any_peer", "call_remote", "reliable")

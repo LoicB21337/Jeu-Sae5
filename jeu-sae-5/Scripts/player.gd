@@ -11,6 +11,9 @@ const PUSH_FORCE = 20
 const MIN_PUSH_FORCE = 15
 var paused := false
 var locked := false
+# Échelle actuellement en contact, mise à jour par les signaux de l'Area2D.
+# Évite un get_overlapping_areas() (allocation) à chaque frame physique.
+var _current_ladder: Ladder = null
 
 signal interact(player: CharacterBody2D)
 signal stop_interact(player: CharacterBody2D)
@@ -24,6 +27,9 @@ signal stop_interact(player: CharacterBody2D)
 
 func _ready() -> void:
 	sync_position = position
+	ladder_detector.area_entered.connect(_on_ladder_area_entered)
+	ladder_detector.area_exited.connect(_on_ladder_area_exited)
+	_current_ladder = _find_ladder()
 	if is_multiplayer_authority():
 		refresh_camera.call_deferred()
 		finite_state_machine.process_mode = Node.PROCESS_MODE_INHERIT
@@ -42,10 +48,30 @@ func can_climb() -> bool:
 
 
 func current_ladder() -> Ladder:
+	# Filet de sécurité si l'échelle a été libérée sans que area_exited n'arrive.
+	if _current_ladder != null and not is_instance_valid(_current_ladder):
+		_current_ladder = null
+	return _current_ladder
+
+
+func _find_ladder() -> Ladder:
 	for area in ladder_detector.get_overlapping_areas():
 		if area is Ladder:
 			return area
 	return null
+
+
+func _on_ladder_area_entered(area: Area2D) -> void:
+	if area is Ladder:
+		_current_ladder = area
+
+
+func _on_ladder_area_exited(area: Area2D) -> void:
+	if area != _current_ladder:
+		return
+	# Plusieurs échelles peuvent se chevaucher : on relance un scan uniquement
+	# à la sortie, pas à chaque frame.
+	_current_ladder = _find_ladder()
 
 func get_feet_offset() -> float:
 	var rect := hitbox.shape as RectangleShape2D

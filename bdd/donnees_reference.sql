@@ -21,7 +21,8 @@ BEGIN;
 
 INSERT INTO worlds (world_name, display_order) VALUES
     ('Monde 1', 1),
-    ('Monde 2', 2)
+    ('Monde 2', 2),
+    ('Monde 3', 3)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO levels (world_id, level_number, level_name, scene_code)
@@ -32,7 +33,10 @@ FROM (VALUES
     (1, 3, 'Niveau 3', 'world_three'),
     (2, 1, 'Niveau 1', 'world_four'),
     (2, 2, 'Niveau 2', 'world_five'),
-    (2, 3, 'Niveau 3', 'world_six')
+    (2, 3, 'Niveau 3', 'world_six'),
+    (3, 1, 'Niveau 1', 'world_seven'),
+    (3, 2, 'Niveau 2', 'world_eight'),
+    (3, 3, 'Niveau 3', 'world_nine')
 ) AS v (display_order, level_number, level_name, scene_code)
 JOIN worlds w ON w.display_order = v.display_order
 ORDER BY v.display_order, v.level_number
