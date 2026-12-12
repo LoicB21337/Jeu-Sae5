@@ -1,0 +1,419 @@
+[gd_scene format=3 uid="uid://c2scoresmenu01"]
+
+[ext_resource type="FontFile" uid="uid://eepaw3y3ynn8" path="res://Assets/PixelOperator8-Bold.ttf" id="1_font"]
+[ext_resource type="Script" uid="uid://nj5pv2aejrp4" path="res://Scripts/scores_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dql11cr1axi3b" path="res://Assets/menu_background.png" id="3_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.05, 0.06, 0.09, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.06, 0.07, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.74, 0.62, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="scores_menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 5
+stretch_mode = 6
+
+[node name="Main" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = -40.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="WorldBar" type="PanelContainer" parent="Main"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="WorldTabs" type="HBoxContainer" parent="Main/WorldBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="World1" type="Button" parent="Main/WorldBar/WorldTabs"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Monde 1"
+
+[node name="World2" type="Button" parent="Main/WorldBar/WorldTabs"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Monde 2"
+
+[node name="World3" type="Button" parent="Main/WorldBar/WorldTabs"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Monde 3"
+
+[node name="Content" type="HBoxContainer" parent="Main"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="BoardPanel" type="PanelContainer" parent="Main/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="BoardVBox" type="VBoxContainer" parent="Main/Content/BoardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BoardTitle" type="Label" parent="Main/Content/BoardPanel/BoardVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 18
+text = "MEILLEUR PAR NIVEAU"
+horizontal_alignment = 1
+
+[node name="Header" type="HBoxContainer" parent="Main/Content/BoardPanel/BoardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HLevel" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Header"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 13
+text = "Niveau"
+horizontal_alignment = 1
+
+[node name="HTeam" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 13
+text = "Equipe"
+horizontal_alignment = 1
+
+[node name="HTime" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Header"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 13
+text = "Temps"
+horizontal_alignment = 1
+
+[node name="HScore" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Header"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 13
+text = "Score"
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Main/Content/BoardPanel/BoardVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Row1" type="Button" parent="Main/Content/BoardPanel/BoardVBox/Rows"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBox" type="HBoxContainer" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Level" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row1/HBox"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Team" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row1/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Time" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row1/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row1/HBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row2" type="Button" parent="Main/Content/BoardPanel/BoardVBox/Rows"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBox" type="HBoxContainer" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Level" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row2/HBox"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Team" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row2/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Time" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row2/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row2/HBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row3" type="Button" parent="Main/Content/BoardPanel/BoardVBox/Rows"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBox" type="HBoxContainer" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Level" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row3/HBox"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Team" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row3/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Time" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row3/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row3/HBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row4" type="Button" parent="Main/Content/BoardPanel/BoardVBox/Rows"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBox" type="HBoxContainer" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Level" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row4/HBox"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Team" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row4/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Time" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row4/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="Main/Content/BoardPanel/BoardVBox/Rows/Row4/HBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailPanel" type="PanelContainer" parent="Main/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="DetailVBox" type="VBoxContainer" parent="Main/Content/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailTitle" type="Label" parent="Main/Content/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 16
+text = "CLASSEMENT DU NIVEAU"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailHint" type="Label" parent="Main/Content/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 10
+text = "Clique un niveau pour voir toutes les equipes."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailList" type="VBoxContainer" parent="Main/Content/DetailPanel/DetailVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Bottom" type="HBoxContainer" parent="Main"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Main/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 11
+text = "Les scores sont par equipe (Joueur 1 & Joueur 2)."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Main/Bottom"]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Retour"

@@ -1,0 +1,44 @@
+// Graphe des dépendances fonctionnelles (couverture minimale)
+// Chaque clé (encadrée) est à l'origine d'une entité du MCD.
+// Une flèche entre deux clés est une DF entre identifiants : elle donne une
+// association de type 1,N (CIF) ; l'étiquette donne le rôle quand il y en a un.
+digraph DF {
+    graph [rankdir=TB, nodesep=0.25, ranksep=0.7, bgcolor="white", pad=0.3, fontname="DejaVu Sans"];
+    node  [fontname="DejaVu Sans", fontsize=20, shape=plaintext, margin="0.05,0.02"];
+    edge  [color="#333333", arrowsize=0.8, penwidth=1.4, fontname="DejaVu Sans", fontsize=18];
+
+    // Clés
+    node [shape=box, style="rounded,bold,filled", penwidth=2.5, fontsize=22];
+    id_reussite [label="id_reussite", fillcolor="#FDE9D9", color="#C0504D"];
+    id_duo      [label="id_duo",      fillcolor="#DCE6F2", color="#4F81BD"];
+    id_niveau   [label="id_niveau",   fillcolor="#EBF1DE", color="#9BBB59"];
+    id_joueur   [label="id_joueur",   fillcolor="#E4DFEC", color="#8064A2"];
+    id_monde    [label="id_monde",    fillcolor="#FFF2CC", color="#C9A227"];
+
+    // Attributs
+    node [shape=plaintext, style="", penwidth=1, fontsize=20];
+    temps_ms; date_reussite;
+    date_creation;
+    numero_niveau; nom_niveau; code_scene;
+    pseudo; mdp_hash; date_inscription; date_derniere_connexion;
+    nom_monde; ordre_affichage;
+
+    // DF vers les attributs
+    id_reussite -> {temps_ms date_reussite};
+    id_duo      -> {date_creation};
+    id_niveau   -> {numero_niveau nom_niveau code_scene};
+    id_joueur   -> {pseudo mdp_hash date_inscription date_derniere_connexion};
+    id_monde    -> {nom_monde ordre_affichage};
+
+    // DF entre clés (associations 1,N)
+    edge [penwidth=2.6, color="#000000"];
+    id_reussite -> id_duo    [label=" OBTENIR"];
+    id_reussite -> id_niveau [label=" CONCERNER"];
+    id_reussite -> id_joueur [label=" JOUER_LE_PASSE\n (joueur du passé)"];
+    id_duo      -> id_joueur [label=" PREMIER_JOUEUR"];
+    id_duo      -> id_joueur [label=" SECOND_JOUEUR"];
+    id_niveau   -> id_monde  [label=" APPARTENIR"];
+
+    {rank=same; id_duo; id_niveau;}
+    {rank=same; id_joueur; id_monde;}
+}

@@ -193,8 +193,6 @@ visible = false
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_n2m3q")]
 position = Vector2(246, 80)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1093354017]
 shape = SubResource("WorldBoundaryShape2D_glegu")

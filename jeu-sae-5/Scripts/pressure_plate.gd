@@ -5,8 +5,8 @@ extends Node2D
 
 @export var flag: = ""
 
-signal pressed(String)
-signal released(String)
+signal pressed(flag: String)
+signal released(flag: String)
 
 func _on_area_2d_body_entered(_body: Node2D) -> void:
 	if len(area_2d.get_overlapping_bodies()) < 2:

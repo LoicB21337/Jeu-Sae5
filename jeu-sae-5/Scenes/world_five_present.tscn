@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://45giocjoov8j"]
+[gd_scene format=4 uid="uid://d16ipuynpx64v"]
 
 [ext_resource type="PackedScene" uid="uid://ciho6evalo7og" path="res://Scenes/background_layer_two.tscn" id="1_0knxv"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="2_fba0k"]

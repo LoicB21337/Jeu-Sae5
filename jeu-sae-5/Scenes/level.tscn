@@ -26,7 +26,7 @@ stretch = true
 [node name="present" type="SubViewport" parent="presentContainer" unique_id=618362090]
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
-size = Vector2i(1152, 648)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="pastContainer" type="SubViewportContainer" parent="." unique_id=230657155]
@@ -42,5 +42,5 @@ stretch = true
 [node name="past" type="SubViewport" parent="pastContainer" unique_id=1625757009]
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
-size = Vector2i(1152, 648)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4

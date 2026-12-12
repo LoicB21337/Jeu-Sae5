@@ -1,0 +1,19 @@
+:
+PREMIER_JOUEUR, 0N JOUEUR, 11 DUO
+:
+:
+
+JOUEUR: id_joueur, pseudo, mdp_hash, date_inscription, date_derniere_connexion
+SECOND_JOUEUR, 0N JOUEUR, 11 DUO
+DUO: id_duo, date_creation
+OBTENIR, 0N DUO, 11 REUSSITE
+
+JOUER_LE_PASSE, 0N JOUEUR, 11 REUSSITE
+:
+:
+REUSSITE: id_reussite, temps_ms, date_reussite
+
+MONDE: id_monde, nom_monde, ordre_affichage
+APPARTENIR, 0N MONDE, 11 NIVEAU
+NIVEAU: id_niveau, numero_niveau, nom_niveau, code_scene
+CONCERNER, 0N NIVEAU, 11 REUSSITE

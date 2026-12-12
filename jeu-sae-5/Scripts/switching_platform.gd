@@ -8,8 +8,6 @@ class_name  SwitchingPlatform
 @export var x_lenght = 1
 @export var y_lenght = 1
 
-var solid: bool = false
-
 func _ready() -> void:
 	collision_shape.shape.size = Vector2(x_lenght, y_lenght) * 16
 	collision_shape.position = Vector2(x_lenght, y_lenght) *8
@@ -20,7 +18,6 @@ func _ready() -> void:
 	modulate = Color("ffffff46")
 
 func turn_to_platform() -> void:
-	solid = true
 	collision_shape.disabled = false
 	modulate = Color("ffffffff")
 	for x in range(x_lenght):
@@ -29,7 +26,6 @@ func turn_to_platform() -> void:
 
 
 func turn_to_air() -> void:
-	solid = false
 	collision_shape.disabled = true
 	modulate = Color("ffffff46")
 	for x in range(x_lenght):
@@ -37,10 +33,10 @@ func turn_to_air() -> void:
 			tile_map.set_cell(Vector2i(x, y), 0, Vector2i(1, 2))
 
 
-func switch_platform(flag: String) -> void:
+func switch_platform(flag: String, added: bool) -> void:
 	if flag != flag_id:
 		return
-	if solid:
+	if not added:
 		turn_to_air()
 	else:
 		turn_to_platform()
