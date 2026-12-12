@@ -70,7 +70,7 @@ const CARD_BORDER_SELECTED := Color(1, 0.92, 0.65, 1)
 ]
 
 # Styles dupliqués par carte : permet de changer la bordure de la carte choisie.
-var card_styles: Array[StyleBoxFlat] = []
+var card_styles: Array = []
 
 # Message d'aide en bas de l'écran (verrous, instruction...).
 @onready var hint: Label = $Main/Bottom/Hint
@@ -84,18 +84,25 @@ var card_styles: Array[StyleBoxFlat] = []
 
 # Branche les clics et applique l'affichage initial quand l'écran démarre.
 func _ready() -> void:
-	for i in WORLD_TABS:
+	for i in range(WORLD_TABS):
 		var world_index: int = i  # Copie de i : sinon les lambdas partageraient la dernière valeur.
 		world_buttons[i].pressed.connect(func(): select_world(world_index))
 
-	for i in level_buttons.size():
+	for i in range(level_buttons.size()):
 		var index: int = i
 		level_buttons[i].pressed.connect(func(): select_level(index))
 
 		# Chaque carte reçoit sa propre copie du style pour pouvoir la surligner.
-		var style := level_buttons[i].get_theme_stylebox("normal").duplicate() as StyleBoxFlat
-		level_buttons[i].add_theme_stylebox_override("normal", style)
-		card_styles.append(style)
+		var base_style := level_buttons[i].get_theme_stylebox("normal")
+		if base_style:
+			var style := base_style.duplicate() as StyleBoxFlat
+			if style:
+				level_buttons[i].add_theme_stylebox_override("normal", style)
+				card_styles.append(style)
+			else:
+				card_styles.append(null)
+		else:
+			card_styles.append(null)
 
 	launch.pressed.connect(on_launch_pressed)
 	back.pressed.connect(on_back_pressed)
@@ -130,8 +137,11 @@ func _on_lobby_state_changed(_p1: bool, _p2: bool, _local_is_master: bool, _swap
 func select_world(world: int) -> void:
 	if not Session.is_local_master():
 		return
-	if world < 0 or world >= WORLD_TABS or not Session.has_world(world):
+	if world < 0 or world >= WORLD_TABS:
 		return
+	# Monde présent en base/données : on le sélectionne (même s'il est verrouillé,
+	# refresh() gérera l'affichage). Monde absent : on l'affiche quand même
+	# comme placeholder (monde pas encore fini).
 	current_world = world
 	current_level = 0
 	refresh()
@@ -150,30 +160,36 @@ func select_level(level: int) -> void:
 
 # Redessine tout l'écran : verrous, couleurs, textes et bouton Lancer.
 func refresh() -> void:
+	if not is_inside_tree() or background == null:
+		return
 	# Seul le joueur 1 peut manipuler le sélecteur ; le joueur 2 voit les
 	# cartes mais tous ses boutons restent désactivés.
 	var can_control: bool = Session.is_local_master()
 
-	# Si le monde courant a disparu (progression ou données rechargées), on
-	# revient au premier monde disponible.
-	if not Session.has_world(current_world):
+	# Sécurité : index dans la plage des onglets.
+	if current_world < 0 or current_world >= WORLD_TABS:
 		current_world = _first_world()
 
 	background.texture = WORLD_BACKGROUNDS[mini(current_world, WORLD_BACKGROUNDS.size() - 1)]
 
 	# --- Onglets des mondes ---
-	for world in WORLD_TABS:
+	for world in range(WORLD_TABS):
 		var button: Button = world_buttons[world]
 		var exists: bool = Session.has_world(world)
-		button.visible = exists
+		button.visible = true
 		if not exists:
+			# Monde prévu mais pas encore en base/données : visible mais pas jouable.
+			button.text = "Monde %d" % (world + 1)
+			button.disabled = not can_control
+			button.modulate = Color.WHITE if world == current_world else Color(0.6, 0.6, 0.6)
 			if world_locks.has(world):
-				world_locks[world].visible = false
+				world_locks[world].visible = true
 			continue
 
 		var open: bool = Session.is_world_unlocked(world)
 		button.text = Session.world_name(world)
-		button.disabled = not can_control or not open
+		# Monde sélectionnable pour pouvoir le consulter, même s'il est verrouillé / pas fini.
+		button.disabled = not can_control
 		button.modulate = Color.WHITE if world == current_world else Color(0.6, 0.6, 0.6)
 		if world_locks.has(world):
 			world_locks[world].visible = not open
@@ -188,6 +204,7 @@ func refresh() -> void:
 	for i in level_buttons.size():
 		var button: Button = level_buttons[i]
 		var lock: TextureRect = level_locks[i]
+		var has_style := i < card_styles.size() and card_styles[i] != null
 
 		# Seules les LEVELS_PER_WORLD premières cartes sont utilisées.
 		if i >= LEVELS_PER_WORLD:
@@ -197,21 +214,31 @@ func refresh() -> void:
 
 		var info := Session.level_info(current_world, i)
 		if info.is_empty():
-			button.visible = false
-			lock.visible = false
+			# Monde pas encore renseigné : on montre des emplacements verrouillés
+			# pour que le monde 3 soit visible même sans niveaux finis/en base.
+			button.visible = true
+			button.disabled = true
+			button.text = "Niveau %s" % str(i + 1)
+			lock.visible = true
+			button.modulate = Color.WHITE
+			if has_style:
+				card_styles[i].border_color = CARD_BORDER
+				card_styles[i].bg_color = CARD_BG
 			continue
 
 		button.visible = true
 		var open: bool = Session.is_level_unlocked(current_world, i)
 		button.disabled = not can_control or not open
-		button.text = str(info.get("level_name", "Niveau %d" % (i + 1)))
+		var level_name = info.get("level_name", null)
+		button.text = str(level_name) if level_name != null else ("Niveau %s" % str(i + 1))
 		lock.visible = not open
 		button.modulate = Color.WHITE
 
 		# La carte choisie a une bordure dorée et un fond un peu plus clair.
 		var selected: bool = i == current_level
-		card_styles[i].border_color = CARD_BORDER_SELECTED if selected else CARD_BORDER
-		card_styles[i].bg_color = CARD_BG_SELECTED if selected else CARD_BG
+		if has_style:
+			card_styles[i].border_color = CARD_BORDER_SELECTED if selected else CARD_BORDER
+			card_styles[i].bg_color = CARD_BG_SELECTED if selected else CARD_BG
 
 	var current_info := Session.level_info(current_world, current_level)
 	var can_launch: bool = not current_info.is_empty() \
@@ -220,8 +247,19 @@ func refresh() -> void:
 	back.disabled = not can_control
 
 	# Message d'aide adapté à la situation.
-	if current_info.is_empty():
+	var world_has_any_scene := false
+	for i in range(LEVELS_PER_WORLD):
+		var wi := Session.level_info(current_world, i)
+		if not wi.is_empty() and Session.has_scene(str(wi.get("scene_code", ""))):
+			world_has_any_scene = true
+			break
+
+	if not Session.has_world(current_world):
+		hint.text = "Ce monde n'est pas encore disponible."
+	elif current_info.is_empty():
 		hint.text = "Ce niveau n'est pas encore disponible."
+	elif not world_has_any_scene:
+		hint.text = "Ce monde arrive bientôt."
 	elif not Session.is_world_unlocked(current_world):
 		hint.text = "Termine les niveaux du monde précédent."
 	elif not Session.has_scene(str(current_info.get("scene_code", ""))):
@@ -229,12 +267,35 @@ func refresh() -> void:
 	elif not Session.is_level_unlocked(current_world, current_level):
 		hint.text = "Termine le niveau précédent pour débloquer celui-ci."
 	else:
-		hint.text = "Choisis un niveau de %s." % Session.world_name(current_world)
+		var best_raw = current_info.get("best_time_ms", 0)
+		var best_ms := 0
+		if typeof(best_raw) == TYPE_INT:
+			best_ms = best_raw
+		elif typeof(best_raw) == TYPE_FLOAT:
+			best_ms = int(best_raw)
+		elif typeof(best_raw) == TYPE_STRING and str(best_raw).is_valid_int():
+			best_ms = int(str(best_raw))
+		if best_ms > 0:
+			hint.text = "Choisis un niveau de %s. Meilleur temps : %s." % [Session.world_name(current_world), _format_time_ms(best_ms)]
+		else:
+			hint.text = "Choisis un niveau de %s." % Session.world_name(current_world)
+
+
+func _format_time_ms(time_ms: int) -> String:
+	if time_ms <= 0:
+		return "--"
+	var total_s: float = float(time_ms) / 1000.0
+	@warning_ignore("integer_division")
+	var minutes: int = int(total_s) / 60
+	var seconds := fmod(total_s, 60.0)
+	if minutes > 0:
+		return "%d:%05.2f" % [minutes, seconds]
+	return "%.2f s" % seconds
 
 
 # Premier monde présent en base.
 func _first_world() -> int:
-	for world in WORLD_TABS:
+	for world in range(WORLD_TABS):
 		if Session.has_world(world):
 			return world
 	return 0

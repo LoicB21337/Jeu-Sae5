@@ -54,11 +54,11 @@ func _load_session() -> void:
 	if config.load(SESSION_PATH) != OK:
 		return
 
-	var id := int(config.get_value("player", "id", 0))
-	var name := str(config.get_value("player", "name", ""))
-	if id > 0 and not name.is_empty():
-		player_id = id
-		player_name = name
+	var saved_id := int(config.get_value("player", "id", 0))
+	var saved_name := str(config.get_value("player", "name", ""))
+	if saved_id > 0 and not saved_name.is_empty():
+		player_id = saved_id
+		player_name = saved_name
 
 
 func _on_connected_to_server() -> void:
@@ -411,24 +411,28 @@ const SCENE_ORDER := [
 	"world_four",
 	"world_five",
 	"world_six",
+	"world_seven",
+	"world_eight",
+	"world_nine",
 ]
 
-# Scènes réellement branchées aujourd'hui. Les niveaux présents en base mais
-# absents d'ici restent verrouillés dans le sélecteur.
-const LEVEL_SCENES := {
-	"world_one": ["res://Scenes/world_one_present.tscn", "res://Scenes/world_one_past.tscn"],
-	"world_two": ["res://Scenes/world_two_present.tscn", "res://Scenes/world_two_past.tscn"],
-	"world_three": ["res://Scenes/world_three_present.tscn", "res://Scenes/world_three_past.tscn"],
-}
+# Scènes explicitement branchées (override). Par défaut, on résout par
+# convention de nommage : res://Scenes/<scene_code>_present.tscn / _past.tscn.
+# Un niveau devient jouable automatiquement quand ses deux scènes existent.
+const LEVEL_SCENES := {}
 
 # Liste utilisée tant que la réponse de l'API n'est pas arrivée (ou hors ligne).
+# Inclut le monde 3 (pas encore fini) pour que l'UI l'affiche.
 const DEFAULT_LEVELS := [
-	{"ordinal": 1, "world_display_order": 1, "level_number": 1, "level_name": "Niveau 1", "scene_code": "world_one"},
-	{"ordinal": 2, "world_display_order": 1, "level_number": 2, "level_name": "Niveau 2", "scene_code": "world_two"},
-	{"ordinal": 3, "world_display_order": 1, "level_number": 3, "level_name": "Niveau 3", "scene_code": "world_three"},
-	{"ordinal": 4, "world_display_order": 2, "level_number": 1, "level_name": "Niveau 1", "scene_code": "world_four"},
-	{"ordinal": 5, "world_display_order": 2, "level_number": 2, "level_name": "Niveau 2", "scene_code": "world_five"},
-	{"ordinal": 6, "world_display_order": 2, "level_number": 3, "level_name": "Niveau 3", "scene_code": "world_six"},
+	{"ordinal": 1, "world_display_order": 1, "world_name": "Monde 1", "level_number": 1, "level_name": "Niveau 1", "scene_code": "world_one"},
+	{"ordinal": 2, "world_display_order": 1, "world_name": "Monde 1", "level_number": 2, "level_name": "Niveau 2", "scene_code": "world_two"},
+	{"ordinal": 3, "world_display_order": 1, "world_name": "Monde 1", "level_number": 3, "level_name": "Niveau 3", "scene_code": "world_three"},
+	{"ordinal": 4, "world_display_order": 2, "world_name": "Monde 2", "level_number": 1, "level_name": "Niveau 1", "scene_code": "world_four"},
+	{"ordinal": 5, "world_display_order": 2, "world_name": "Monde 2", "level_number": 2, "level_name": "Niveau 2", "scene_code": "world_five"},
+	{"ordinal": 6, "world_display_order": 2, "world_name": "Monde 2", "level_number": 3, "level_name": "Niveau 3", "scene_code": "world_six"},
+	{"ordinal": 7, "world_display_order": 3, "world_name": "Monde 3", "level_number": 1, "level_name": "Niveau 1", "scene_code": "world_seven"},
+	{"ordinal": 8, "world_display_order": 3, "world_name": "Monde 3", "level_number": 2, "level_name": "Niveau 2", "scene_code": "world_eight"},
+	{"ordinal": 9, "world_display_order": 3, "world_name": "Monde 3", "level_number": 3, "level_name": "Niveau 3", "scene_code": "world_nine"},
 ]
 
 # Niveau maximum atteint, en numéro global 1-based (0 = aucun niveau chargé).
@@ -478,9 +482,9 @@ func reset_progress() -> void:
 	_progress_duo_key = ""
 
 
-# Numéro global à partir duquel un niveau est disponible. Le niveau 1 est
-# toujours jouable, et le niveau suivant le dernier complété est débloqué
-# (même s'il n'a pas encore été terminé).
+# Numéro global à partir duquel un niveau est disponible (fallback local).
+# La source de vérité est la colonne `available` renvoyée par l'API (vue
+# unlocked_levels_v). Ce calcul ne sert qu'avant la première réponse API.
 func available_ordinal() -> int:
 	return maxi(1, max_reached_level + 1)
 
@@ -520,13 +524,25 @@ func world_name(world: int) -> String:
 	return str(list[0].get("world_name", "Monde %d" % (world + 1)))
 
 
+# Chemins des deux scènes (présent/past) pour un code de niveau.
+# Convention : world_xxx_present/past.tscn ; override possible via LEVEL_SCENES.
+func scene_paths(scene_code: String) -> Array:
+	if scene_code.is_empty():
+		return []
+	if LEVEL_SCENES.has(scene_code):
+		return LEVEL_SCENES.get(scene_code, [])
+	return [
+		"res://Scenes/%s_present.tscn" % scene_code,
+		"res://Scenes/%s_past.tscn" % scene_code,
+	]
+
+
 # Vrai si la scène du niveau existe réellement dans le projet.
 func has_scene(scene_code: String) -> bool:
-	return LEVEL_SCENES.has(scene_code)
-
-
-func scene_paths(scene_code: String) -> Array:
-	return LEVEL_SCENES.get(scene_code, [])
+	var paths := scene_paths(scene_code)
+	if paths.size() < 2:
+		return false
+	return ResourceLoader.exists(str(paths[0])) and ResourceLoader.exists(str(paths[1]))
 
 
 func scene_code_at(index: int) -> String:
@@ -536,7 +552,14 @@ func scene_code_at(index: int) -> String:
 
 
 func scene_index(scene_code: String) -> int:
-	return SCENE_ORDER.find(scene_code)
+	var idx := SCENE_ORDER.find(scene_code)
+	if idx >= 0:
+		return idx
+	# Fallback : position dans la liste de niveaux chargée (API/DB).
+	for i in range(levels.size()):
+		if str(levels[i].get("scene_code", "")) == scene_code:
+			return int(levels[i].get("ordinal", i + 1)) - 1
+	return -1
 
 
 # Un niveau est jouable si la base le connaît et si sa scène est branchée.
@@ -547,22 +570,29 @@ func is_level_playable(world: int, level: int) -> bool:
 	return has_scene(str(info.get("scene_code", "")))
 
 
-# Un niveau est débloqué si son ordinal ne dépasse pas le maximum atteint.
+# Un niveau est débloqué si la base le marque accessible (vue unlocked_levels_v,
+# exposée par /progress). Fallback local si l'API n'a pas encore répondu.
 func is_level_unlocked(world: int, level: int) -> bool:
 	var info := level_info(world, level)
 	if info.is_empty():
 		return false
 	if not has_scene(str(info.get("scene_code", ""))):
 		return false
+	if info.has("available") and info.get("available") != null:
+		return bool(info.get("available"))
 	return int(info.get("ordinal", 0)) <= available_ordinal()
 
 
-# Un monde est ouvert dès qu'au moins un de ses niveaux est atteint.
+# Un monde est ouvert dès qu'au moins un de ses niveaux est accessible
+# (d'après la vue unlocked_levels_v exposée par /progress).
 func is_world_unlocked(world: int) -> bool:
 	if not has_world(world):
 		return false
 	for info in world_levels(world):
-		if int(info.get("ordinal", 0)) <= available_ordinal():
+		if info.has("available"):
+			if bool(info.get("available", false)):
+				return true
+		elif int(info.get("ordinal", 0)) <= available_ordinal():
 			return true
 	return false
 
@@ -578,13 +608,38 @@ func note_scene_reached(scene_code: String) -> void:
 		progress_updated.emit()
 
 
+# Garde le monde 3 visible même s'il n'est pas encore en DB / pas fini.
+# Les niveaux réels prendront le relais automatiquement quand ils existeront
+# en base (et leurs scènes seront détectées par convention de nommage).
+func _ensure_placeholder_worlds() -> void:
+	if has_world(2):
+		return
+	for n in range(1, 4):
+		var code := "world_seven"
+		if n == 2:
+			code = "world_eight"
+		elif n == 3:
+			code = "world_nine"
+		levels.append({
+			"ordinal": 6 + n,
+			"world_display_order": 3,
+			"world_name": "Monde 3",
+			"level_number": n,
+			"level_name": "Niveau %d" % n,
+			"scene_code": code,
+			"available": false,
+			"reached": false,
+		})
+
+
 # Mémorise une scène de niveau comme choix courant.
 # Renvoie faux si la scène n'existe pas dans le projet.
 func select_scene(scene_code: String) -> bool:
 	if not has_scene(scene_code):
 		return false
 	selected_scene_code = scene_code
-	selected_level = scene_index(scene_code)
+	var idx := scene_index(scene_code)
+	selected_level = idx if idx >= 0 else 0
 	var info := level_info_for_scene(scene_code)
 	if not info.is_empty():
 		selected_world = maxi(0, int(info.get("world_display_order", 1)) - 1)
@@ -600,16 +655,27 @@ func ensure_selected_scene() -> void:
 
 
 # Dernière scène jouable parmi les niveaux accessibles : c'est là que le duo
-# reprend quand on relance une partie.
+# reprend quand on relance une partie. S'appuie sur `available` (vue
+# unlocked_levels_v côté API) quand présent.
 func latest_available_scene() -> String:
 	var result := ""
+	var first_playable := ""
 	for info in levels:
-		if int(info.get("ordinal", 0)) > available_ordinal():
-			continue
 		var scene_code := str(info.get("scene_code", ""))
-		if has_scene(scene_code):
+		if not has_scene(scene_code):
+			continue
+		if first_playable.is_empty():
+			first_playable = scene_code
+		var unlocked := false
+		if info.has("available"):
+			unlocked = bool(info.get("available", false))
+		else:
+			unlocked = int(info.get("ordinal", 0)) <= available_ordinal()
+		if unlocked:
 			result = scene_code
-	return result
+	if not result.is_empty():
+		return result
+	return first_playable
 
 
 # --- API de progression ---------------------------------------------------
@@ -621,6 +687,7 @@ func refresh_progress() -> void:
 		return
 	var ids := duo_account_ids()
 	if not has_network_peer() or ids.size() != 2:
+		_ensure_placeholder_worlds()
 		return
 
 	# Nouveau duo (un joueur a été remplacé) : on oublie l'ancienne
@@ -636,6 +703,7 @@ func refresh_progress() -> void:
 		_progress_attempts = 0
 		max_reached_level = 0
 		levels = DEFAULT_LEVELS.duplicate(true)
+		_ensure_placeholder_worlds()
 		selected_scene_code = ""
 		progress_updated.emit()
 
@@ -670,6 +738,7 @@ func _on_progress_fetched(result: int, response_code: int, _headers: PackedStrin
 			return
 		_progress_attempts = 0
 		_progress_busy = false
+		_ensure_placeholder_worlds()
 		push_warning("Progression indisponible (HTTP %d, résultat %d)." % [response_code, result])
 		_resume_pending_progress()
 		return
@@ -678,6 +747,7 @@ func _on_progress_fetched(result: int, response_code: int, _headers: PackedStrin
 	if typeof(data) != TYPE_DICTIONARY:
 		_progress_attempts = 0
 		_progress_busy = false
+		_ensure_placeholder_worlds()
 		_resume_pending_progress()
 		return
 
@@ -687,6 +757,7 @@ func _on_progress_fetched(result: int, response_code: int, _headers: PackedStrin
 	var fetched = data.get("levels", [])
 	if typeof(fetched) == TYPE_ARRAY and not fetched.is_empty():
 		levels = fetched
+	_ensure_placeholder_worlds()
 	progress_updated.emit()
 	_resume_pending_progress()
 

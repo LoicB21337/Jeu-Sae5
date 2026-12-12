@@ -136,25 +136,38 @@ app.post('/register', requireKey, async (req, res) => {
     return res.status(400).json({ error: 'invalid_password' });
   }
 
+  const client = await pool.connect();
   try {
     const passwordHash = await bcrypt.hash(body.password, 10);
-    const result = await pool.query(
+    await client.query('BEGIN');
+    const result = await client.query(
       `INSERT INTO players (nickname, password_hash)
        VALUES ($1, $2)
        RETURNING player_id, nickname`,
       [nickname, passwordHash]
     );
-    return res.status(201).json({
-      player_id: result.rows[0].player_id,
-      nickname: result.rows[0].nickname,
-    });
+    const player = result.rows[0];
+    // L'id n'est connu qu'après INSERT : on pose le contexte audit puis on
+    // marque le joueur comme auteur de sa propre création.
+    await client.query('SELECT set_config($1, $2, true)', ['app.player_id', String(player.player_id)]);
+    await client.query(
+      `UPDATE players
+       SET created_by = $1, last_modified_by = $1
+       WHERE player_id = $1`,
+      [player.player_id]
+    );
+    await client.query('COMMIT');
+    return res.status(201).json({ player_id: player.player_id, nickname: player.nickname });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     if (err.code === '23505') return res.status(409).json({ error: 'nickname_taken' });
     if (err.code === '23514' || err.code === '22001') {
       return res.status(400).json({ error: 'invalid_nickname' });
     }
     console.error(err);
     return res.status(500).json({ error: 'db_error' });
+  } finally {
+    client.release();
   }
 });
 
@@ -164,17 +177,6 @@ app.post('/register', requireKey, async (req, res) => {
 // La progression est dérivée des niveaux réellement réussis (completions).
 // ---------------------------------------------------------------------------
 
-const ORDERED_LEVELS_SQL = `
-  SELECT o.level_id,
-         o.world_id,
-         o.world_name,
-         o.world_display_order,
-         o.level_number,
-         o.level_name,
-         o.scene_code,
-         (ROW_NUMBER() OVER (ORDER BY o.world_display_order, o.level_number))::int AS ordinal
-  FROM ordered_levels_v o
-`;
 
 function positiveInt(value) {
   const n = Number(value);
@@ -189,6 +191,10 @@ function duoPlayerIds(body) {
 }
 
 // GET /progress : état de progression d'un duo et niveaux disponibles.
+// S'appuie sur les vues de la base :
+// - ordered_levels_v  : ordre des niveaux
+// - best_times_v      : meilleur temps / nb de réussites par duo+niveau
+// - unlocked_levels_v : règle de déblocage (premier niveau + précédent réussi)
 app.get('/progress', requireKey, async (req, res) => {
   const ids = duoPlayerIds(req.query);
   if (!ids) return res.status(400).json({ error: 'invalid_players' });
@@ -201,21 +207,24 @@ app.get('/progress', requireKey, async (req, res) => {
     const duoId = duoRows[0].duo_id;
 
     const { rows } = await pool.query(
-      `WITH ordered_levels AS (${ORDERED_LEVELS_SQL})
-       SELECT ol.level_id,
-              ol.world_id,
-              ol.world_name,
-              ol.world_display_order,
-              ol.level_number,
-              ol.level_name,
-              ol.scene_code,
-              ol.ordinal,
-              EXISTS (
-                SELECT 1 FROM completions c
-                WHERE c.duo_id = $1 AND c.level_id = ol.level_id
-              ) AS reached
-       FROM ordered_levels ol
-       ORDER BY ol.ordinal`,
+      `SELECT o.level_id,
+              o.world_id,
+              o.world_name,
+              o.world_display_order,
+              o.level_number,
+              o.level_name,
+              o.scene_code,
+              (ROW_NUMBER() OVER (ORDER BY o.world_display_order, o.level_number))::int AS ordinal,
+              (bt.level_id IS NOT NULL) AS reached,
+              (ul.level_id IS NOT NULL) AS available,
+              bt.best_time_ms,
+              COALESCE(bt.completion_count, 0)::int AS completion_count
+       FROM ordered_levels_v o
+       LEFT JOIN best_times_v bt
+              ON bt.duo_id = $1 AND bt.level_id = o.level_id
+       LEFT JOIN unlocked_levels_v ul
+              ON ul.duo_id = $1 AND ul.level_id = o.level_id
+       ORDER BY o.world_display_order, o.level_number`,
       [duoId]
     );
 
@@ -223,8 +232,6 @@ app.get('/progress', requireKey, async (req, res) => {
       (max, row) => (row.reached ? Math.max(max, row.ordinal) : max),
       0
     );
-    // Le niveau suivant le dernier complété est jouable (niveau 1 toujours dispo).
-    const availableUpTo = Math.max(1, maxReached + 1);
     const levels = rows.map((row) => ({
       level_id: row.level_id,
       world_id: row.world_id,
@@ -235,7 +242,9 @@ app.get('/progress', requireKey, async (req, res) => {
       scene_code: row.scene_code,
       ordinal: row.ordinal,
       reached: row.reached,
-      available: row.ordinal <= availableUpTo,
+      available: row.available,
+      best_time_ms: row.best_time_ms === null ? null : Number(row.best_time_ms),
+      completion_count: row.completion_count,
     }));
 
     return res.json({ duo_id: duoId, max_reached_level: maxReached, levels });
@@ -282,15 +291,15 @@ app.post('/completions', requireKey, async (req, res) => {
       [duoId, sceneCode, timeMs, pastPlayerId]
     );
 
+    // Max niveau atteint calculé depuis les vues (ordered_levels_v + best_times_v).
     const { rows: progressRows } = await client.query(
-      `WITH ordered_levels AS (${ORDERED_LEVELS_SQL}),
-       reached AS (
-         SELECT max(ol.ordinal)::int AS max_reached
-         FROM ordered_levels ol
-         JOIN completions c ON c.level_id = ol.level_id
-         WHERE c.duo_id = $1
-       )
-       SELECT coalesce((SELECT max_reached FROM reached), 0) AS max_reached`,
+      `SELECT COALESCE(MAX(o.ordinal), 0)::int AS max_reached
+       FROM (
+         SELECT level_id,
+                (ROW_NUMBER() OVER (ORDER BY world_display_order, level_number))::int AS ordinal
+         FROM ordered_levels_v
+       ) o
+       JOIN best_times_v bt ON bt.level_id = o.level_id AND bt.duo_id = $1`,
       [duoId]
     );
 
@@ -345,6 +354,59 @@ app.get('/rankings', requireKey, async (req, res) => {
   }
 });
 
+// GET /leaderboard : classement général des duos (vue duo_progress_v).
+app.get('/leaderboard', requireKey, async (req, res) => {
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 200);
+  try {
+    const { rows } = await pool.query(
+      `SELECT ranking::int,
+              duo_id,
+              first_player_nickname,
+              second_player_nickname,
+              completed_level_count::int,
+              total_level_count::int,
+              total_time_ms
+       FROM duo_progress_v
+       ORDER BY ranking, duo_id
+       LIMIT $1`,
+      [limit]
+    );
+    return res.json({ leaderboard: rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'db_error' });
+  }
+});
+
+// GET /history : historique des réussites d'un duo (vue completion_history_v).
+app.get('/history', requireKey, async (req, res) => {
+  const ids = duoPlayerIds(req.query);
+  if (!ids) return res.status(400).json({ error: 'invalid_players' });
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 200);
+  try {
+    const { rows: duoRows } = await pool.query('SELECT get_duo($1, $2) AS duo_id', ids);
+    const duoId = duoRows[0].duo_id;
+    const { rows } = await pool.query(
+      `SELECT completion_id,
+              completion_date,
+              level_id,
+              level_name,
+              past_player_nickname,
+              present_player_nickname,
+              time_ms
+       FROM completion_history_v
+       WHERE duo_id = $1
+       ORDER BY completion_date DESC, completion_id DESC
+       LIMIT $2`,
+      [duoId, limit]
+    );
+    return res.json({ duo_id: duoId, history: rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'db_error' });
+  }
+});
+
 app.post('/login', requireKey, async (req, res) => {
   const body = req.body || {};
   const nickname = cleanNickname(body.nickname);
@@ -374,20 +436,13 @@ app.post('/login', requireKey, async (req, res) => {
       return res.status(401).json({ error: 'invalid_credentials' });
     }
 
-    // Met à jour la date de dernière connexion et l'audit dans la même
-    // transaction, avec le joueur comme auteur (set_config est local à la
-    // transaction : il faut donc le même client).
+    // Met à jour la dernière connexion via la fonction de la base
+    // (connect_player met à jour last_login_date et pose app.player_id pour
+    // l'audit) dans une transaction.
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      await client.query('SELECT set_config($1, $2, true)', [
-        'app.player_id',
-        String(player.player_id),
-      ]);
-      await client.query(
-        'UPDATE players SET last_login_date = now() WHERE player_id = $1',
-        [player.player_id]
-      );
+      await client.query('SELECT connect_player($1)', [nickname]);
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK');

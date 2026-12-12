@@ -23,7 +23,6 @@ var current_world: int = 0
 var selected_level: int = 0
 
 const LEVELS_PER_WORLD := 3
-const WORLD_NAMES := ["Monde 1", "Monde 2", "Monde 3"]
 
 const ROW_NORMAL := Color(0.06, 0.07, 0.12, 0.8)
 const ROW_ALT := Color(0.09, 0.11, 0.18, 0.85)
@@ -78,15 +77,33 @@ func _on_back_pressed() -> void:
 
 func _refresh() -> void:
 	for i in range(world_buttons.size()):
+		world_buttons[i].visible = true
+		world_buttons[i].text = Session.world_name(i)
 		world_buttons[i].modulate = Color.WHITE if i == current_world else Color(0.6, 0.6, 0.6)
+
+	var world_level_count := Session.world_levels(current_world).size()
 	for i in range(level_buttons.size()):
 		var btn := level_buttons[i]
-		btn.visible = i < LEVELS_PER_WORLD
+		var info := Session.level_info(current_world, i)
+		if info.is_empty():
+			btn.visible = true
+			btn.text = "Niveau %d" % (i + 1)
+			btn.disabled = true
+			btn.modulate = Color(0.65, 0.65, 0.65)
+			continue
+		btn.visible = true
+		btn.text = str(info.get("level_name", "Niveau %d" % (i + 1)))
 		btn.disabled = _scene_code_for(current_world, i).is_empty()
 		btn.modulate = Color.WHITE if i == selected_level else Color(0.65, 0.65, 0.65)
+	if selected_level >= world_level_count and world_level_count > 0:
+		selected_level = 0
 
-	board_title.text = "CLASSEMENT - %s / NIVEAU %d" % [WORLD_NAMES[current_world].to_upper(), selected_level + 1]
-	bottom_hint.text = "Classement par meilleur temps (équipe Joueur 1 & Joueur 2). Monde : %s." % WORLD_NAMES[current_world]
+	var wname := Session.world_name(current_world)
+	board_title.text = "CLASSEMENT - %s / NIVEAU %d" % [wname.to_upper(), selected_level + 1]
+	if not Session.has_world(current_world):
+		bottom_hint.text = "Ce monde n'est pas encore disponible."
+	else:
+		bottom_hint.text = "Classement par meilleur temps (équipe Joueur 1 & Joueur 2). %s." % wname
 	_refresh_ranking()
 
 

@@ -372,6 +372,8 @@ async function proxyServices(req, res, path, method) {
 
 app.post('/completions', (req, res) => proxyServices(req, res, '/completions', 'POST'));
 app.get('/rankings', (req, res) => proxyServices(req, res, '/rankings', 'GET'));
+app.get('/leaderboard', (req, res) => proxyServices(req, res, '/leaderboard', 'GET'));
+app.get('/history', (req, res) => proxyServices(req, res, '/history', 'GET'));
 
 const roomInfo = (r) => ({ code: r.code, host: PUBLIC_HOST, port: r.port, ready: r.ready });
 
