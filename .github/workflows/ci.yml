@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+# Une seule exécution par branche/PR : on annule les runs obsolètes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    name: Tests SQL (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: jeu
+          POSTGRES_USER: jeu
+          POSTGRES_PASSWORD: jeu_test
+        ports:
+          - 5432:5432
+        # On attend que PostgreSQL accepte les connexions avant de continuer.
+        options: >-
+          --health-cmd "pg_isready -U jeu -d jeu"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGPASSWORD: jeu_test
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: S'assurer que psql est disponible
+        run: |
+          if ! psql --version; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Appliquer le schéma
+        run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/schema.sql
+
+      - name: Lancer les tests de la base
+        run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/tests/tests.sql
+
+  node-checks:
+    name: Node.js (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [orchestrator, services-api]
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer les dépendances
+        working-directory: ${{ matrix.service }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Vérifier la syntaxe
+        working-directory: ${{ matrix.service }}
+        run: node --check server.js
+
+      - name: Smoke test de l'orchestrateur
+        if: matrix.service == 'orchestrator'
+        working-directory: orchestrator
+        run: |
+          PORT=3100 WARM_ROOMS=0 PUBLIC_HOST=127.0.0.1 node server.js &
+          SERVER_PID=$!
+          ok=0
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3100/health; then ok=1; break; fi
+            sleep 0.5
+          done
+          kill "$SERVER_PID" 2>/dev/null || true
+          if [ "$ok" != "1" ]; then
+            echo "L'orchestrateur n'a pas répondu sur /health" >&2
+            exit 1
+          fi

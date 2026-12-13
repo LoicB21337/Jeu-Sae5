@@ -32,3 +32,9 @@ node_modules/
 
 # Journaux d'exécution (historique des salles)
 logs/
+
+# Secrets et configuration locale : ne jamais commiter
+.env
+.env.*
+!.env.example
+config.env

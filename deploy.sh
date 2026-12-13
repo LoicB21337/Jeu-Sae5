@@ -2,6 +2,10 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")"
+if [ ! -f ./config.env ]; then
+  echo "config.env introuvable : copiez config.env.example en config.env puis renseignez API_KEY et DB_PASSWORD." >&2
+  exit 1
+fi
 source ./config.env
 
 ips() { multipass exec "$1" -- hostname -I | tr ' ' '\n' | grep -E '^[0-9]+\.' || true; }

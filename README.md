@@ -3,7 +3,7 @@
 
 ## Étapes
 1. Installer multipass
-2. Éditer `config.env` : `GODOT_VERSION`, `GODOT_PROJECT_DIR`.
+2. Copier la configuration : `cp config.env.example config.env`, puis l'éditer (`GODOT_VERSION`, `GODOT_PROJECT_DIR`, et **surtout** `API_KEY` et `DB_PASSWORD`). `config.env` n'est jamais versionné.
 3. Créer les VMs : `./setup-vms.sh`
 4. Déployer : `./deploy.sh` (Relancer ce script à chaque modification du serveur !)
 
