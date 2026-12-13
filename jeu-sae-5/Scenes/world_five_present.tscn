@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://d16ipuynpx64v"]
+[gd_scene format=4 uid="uid://45giocjoov8j"]
 
 [ext_resource type="PackedScene" uid="uid://ciho6evalo7og" path="res://Scenes/background_layer_two.tscn" id="1_0knxv"]
 [ext_resource type="PackedScene" uid="uid://dqnwhj0pmk7cy" path="res://Scenes/death_zone.tscn" id="2_fba0k"]
@@ -193,12 +193,9 @@ sources/0 = SubResource("TileSetAtlasSource_81y33")
 [node name="world_six_present" type="Node2D" unique_id=1728856099]
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("1_0knxv")]
-visible = false
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_fba0k")]
 position = Vector2(131, 302)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1207420967]
 position = Vector2(68, 70)

@@ -9,8 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://cu0opbb4l068g" path="res://Scenes/ladder.tscn" id="10_q5twh"]
 [ext_resource type="PackedScene" uid="uid://bysqr5gn4ic2v" path="res://Scenes/switching_platform.tscn" id="11_6q5i3"]
 [ext_resource type="PackedScene" uid="uid://b5dwrc5snbae1" path="res://Scenes/start_portal.tscn" id="11_36ovo"]
+[ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="11_m1msu"]
 [ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="12_m1msu"]
-[ext_resource type="PackedScene" uid="uid://dablpdrg1kqf8" path="res://Scenes/button.tscn" id="13_cq8g4"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ufjka"]
 
@@ -54,9 +54,7 @@ position = Vector2(-9, 3)
 
 [node name="pressure_plate" parent="." unique_id=2096887541 instance=ExtResource("12_m1msu")]
 position = Vector2(760, 24)
-
-[node name="button" parent="." unique_id=482481269 instance=ExtResource("13_cq8g4")]
-position = Vector2(936, -152)
+flag = "gate_past"
 
 [node name="ladder" parent="." unique_id=1315524527 instance=ExtResource("10_q5twh")]
 position = Vector2(568, 32)
@@ -68,6 +66,23 @@ y_lenght = 6
 
 [node name="switching_platform" parent="." unique_id=833795462 instance=ExtResource("11_6q5i3")]
 position = Vector2(592, -224)
+flag_id = "switching_platform_present"
 x_lenght = 4
 
+[node name="pressure_plate2" parent="." unique_id=1781600807 instance=ExtResource("12_m1msu")]
+position = Vector2(936, -152)
+flag = "end_portal_present"
+
+[node name="end_portal" parent="." unique_id=757848752 instance=ExtResource("11_m1msu")]
+position = Vector2(984, -161)
+
+[connection signal="update" from="." to="gateFermeeDeBase" method="switch_gate"]
+[connection signal="update" from="." to="gateOuverteDeBase" method="switch_gate"]
+[connection signal="update" from="." to="gateFermeeDeBaseRelie" method="switch_gate"]
+[connection signal="update" from="." to="switching_platform" method="switch_platform"]
+[connection signal="update" from="." to="end_portal" method="on_flag_received"]
 [connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
+[connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
+[connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]

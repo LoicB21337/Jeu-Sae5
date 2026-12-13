@@ -223,3 +223,4 @@ position = Vector2(1048, -308)
 
 [node name="pressure_plate2" parent="." unique_id=1006079340 instance=ExtResource("5_6db54")]
 position = Vector2(952, -296)
+flag = "end_portal_past"
