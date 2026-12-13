@@ -7,6 +7,10 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
+# Le workflow n'a besoin que de lire le dépôt.
+permissions:
+  contents: read
+
 # Une seule exécution par branche/PR : on annule les runs obsolètes.
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,6 +20,7 @@ jobs:
   database-tests:
     name: Tests SQL (PostgreSQL 16)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
@@ -35,7 +40,7 @@ jobs:
       PGPASSWORD: jeu_test
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: S'assurer que psql est disponible
         run: |
@@ -44,8 +49,17 @@ jobs:
             sudo apt-get install -y postgresql-client
           fi
 
+      - name: "Migration (base neuve : sans effet)"
+        run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/migrations/001_passage_v2.sql
+
       - name: Appliquer le schéma
         run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/schema.sql
+
+      - name: Réappliquer le schéma (idempotence)
+        run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/schema.sql
+
+      - name: Rejouer la migration (idempotence)
+        run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/migrations/001_passage_v2.sql
 
       - name: Lancer les tests de la base
         run: psql -h 127.0.0.1 -U jeu -d jeu -v ON_ERROR_STOP=1 -f bdd/tests/tests.sql
@@ -53,27 +67,25 @@ jobs:
   node-checks:
     name: Node.js (${{ matrix.service }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         service: [orchestrator, services-api]
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
 
       - name: Installer les dépendances
         working-directory: ${{ matrix.service }}
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm ci
 
       - name: Vérifier la syntaxe
         working-directory: ${{ matrix.service }}

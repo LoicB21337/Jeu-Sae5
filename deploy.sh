@@ -8,6 +8,18 @@ if [ ! -f ./config.env ]; then
 fi
 source ./config.env
 
+# Refuser les secrets par défaut ou vides : déployer avec ces valeurs
+# exposerait l'API à n'importe qui connaissant le dépôt.
+for secret_var in API_KEY DB_PASSWORD; do
+  secret_value="${!secret_var:-}"
+  case "$secret_value" in
+    "" | changeme* | a_remplacer*)
+      echo "$secret_var n'est pas configuré (valeur vide ou valeur par défaut). Générez un secret avec « openssl rand -hex 24 » puis renseignez config.env." >&2
+      exit 1
+      ;;
+  esac
+done
+
 ips() { multipass exec "$1" -- hostname -I | tr ' ' '\n' | grep -E '^[0-9]+\.' || true; }
 
 SERVICES_IP=$(ips services | head -n1)

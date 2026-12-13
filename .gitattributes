@@ -1,0 +1,3 @@
+# Les scripts shell doivent rester en LF, même sur un clone Windows :
+# un fichier en CRLF casse bash (« syntax error near unexpected token `do\r' »).
+*.sh text eol=lf
