@@ -107,3 +107,58 @@ jobs:
             echo "L'orchestrateur n'a pas répondu sur /health" >&2
             exit 1
           fi
+
+  api-tests:
+    name: Tests HTTP (services-api)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: jeu_test
+          POSTGRES_USER: jeu
+          POSTGRES_PASSWORD: jeu_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jeu -d jeu_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGPASSWORD: jeu_test
+      API_KEY: cle_de_test_ci
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USER: jeu
+      DB_PASSWORD: jeu_test
+      DB_NAME: jeu_test
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v5
+
+      - name: S'assurer que psql est disponible
+        run: |
+          if ! psql --version; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Appliquer le schéma
+        run: psql -h 127.0.0.1 -U jeu -d jeu_test -v ON_ERROR_STOP=1 -f bdd/schema.sql
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services-api/package-lock.json
+
+      - name: Installer les dépendances
+        working-directory: services-api
+        run: npm ci
+
+      - name: Lancer les tests HTTP
+        working-directory: services-api
+        run: npm test

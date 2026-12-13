@@ -506,4 +506,10 @@ app.get('/stats', requireKey, async (_req, res) => {
   }
 });
 
-app.listen(Number.parseInt(PORT, 10), () => console.log(`API services sur le port ${PORT}`));
+// Démarrage direct (node server.js). Les tests importent l'application et
+// l'écoutent eux-mêmes sur un port éphémère.
+if (require.main === module) {
+  app.listen(Number.parseInt(PORT, 10), () => console.log(`API services sur le port ${PORT}`));
+}
+
+module.exports = { app, pool };

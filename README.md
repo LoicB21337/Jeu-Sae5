@@ -26,3 +26,19 @@ multipass exec services -- journalctl -u services-api -f  # logs de l'API
 multipass exec services -- sudo -u postgres psql jeu -c "SELECT * FROM sessions;"
 ```
 
+### Tests automatisés (CI)
+
+La CI GitHub Actions (`.github/workflows/ci.yml`) vérifie à chaque push et pull request :
+
+1. **Base de données** : `bdd/schema.sql` puis `bdd/tests/tests.sql` (65 vérifications), schéma et migration rejoués deux fois (idempotence).
+2. **API** : `services-api` contre un PostgreSQL 16 vierge (`npm test`, 20 tests HTTP).
+3. **Node** : `node --check` et smoke test `/health` de l'orchestrateur.
+
+En local, les tests de l'API demandent une base **vide** avec le schéma appliqué (les tests créent puis suppriment leurs propres données) :
+
+```bash
+cd services-api
+DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=jeu DB_PASSWORD=jeu_test DB_NAME=jeu_test npm test
+```
+
+
