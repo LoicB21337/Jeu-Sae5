@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://l8s1kx54tdk7" path="res://Scenes/gate.tscn" id="6_6db54"]
 [ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="6_xlnm3"]
 [ext_resource type="PackedScene" uid="uid://b5dwrc5snbae1" path="res://Scenes/start_portal.tscn" id="7_pji60"]
+[ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="8_world"]
+[ext_resource type="PackedScene" uid="uid://qtnaxythxvq0" path="res://Scenes/player_past.tscn" id="9_player"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_rjmng"]
 
@@ -187,7 +189,10 @@ terrain_set_0/terrain_0/name = "Bridge"
 terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_rjmng")
 
-[node name="world_six_past" type="Node2D" unique_id=2012127516]
+[node name="world_five_past" type="Node2D" unique_id=2012127516]
+script = ExtResource("8_world")
+player_scene = ExtResource("9_player")
+next_level = 5
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("1_h3q0j")]
 
@@ -229,3 +234,10 @@ position = Vector2(1080, 0)
 
 [node name="pressure_plate" parent="." unique_id=2096887541 instance=ExtResource("5_6db54")]
 position = Vector2(888, 24)
+flag = "end_portal_past"
+
+[connection signal="update" from="." to="end_portal" method="on_flag_received"]
+[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
+[connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]

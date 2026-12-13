@@ -133,6 +133,11 @@ func _load_level_local(level: int) -> void:
 	if paths.size() < 2:
 		push_error("Aucune scène branchée pour le niveau '%s'." % scene_code)
 		return
+	# Ne pas remplacer le niveau courant par une scène incomplète (par exemple
+	# un niveau encore en construction dont la racine n'a pas le script World).
+	if not _is_world_scene(str(paths[0])) or not _is_world_scene(str(paths[1])):
+		push_error("La scène du niveau '%s' n'utilise pas le script World à sa racine." % scene_code)
+		return
 
 	reset_level()
 	loading = false
@@ -172,18 +177,29 @@ func _add_world(path: String, node_name: String) -> Node:
 	return world
 
 
+# Vérifie qu'une scène de niveau peut être pilotée par Level (racine World).
+func _is_world_scene(path: String) -> bool:
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return false
+	var instance := scene.instantiate()
+	var valid := instance is World
+	instance.free()
+	return valid
+
+
 func _local_player() -> Player:
 	if multiplayer == null or not multiplayer.has_multiplayer_peer():
 		return null
 	for world in [present_world, past_world]:
 		if world == null:
 			continue
-		var portal: Node = world.get_node_or_null("start_portal")
-		if portal == null:
-			continue
-		for c in portal.get_children():
-			if c is Player and c.is_multiplayer_authority():
-				return c as Player
+		# Le joueur peut être sous `start_portal` ou sous un nœud `Players`
+		# dédié selon la façon dont le niveau a été construit.
+		for node in world.find_children("*", "Player", true, false):
+			var player := node as Player
+			if player != null and player.is_multiplayer_authority():
+				return player
 	return null
 
 
@@ -191,14 +207,16 @@ func _local_side() -> Level.Side:
 	var player := _local_player()
 	if player == null:
 		return Side.NONE
-	var portal := player.get_parent()
-	if portal == null:
-		return Side.NONE
-	var world := portal.get_parent()
-	if world == present_world:
-		return Side.PRESENT
-	if world == past_world:
-		return Side.PAST
+	# Le joueur peut être enfant direct de `start_portal` (deux niveaux
+	# au-dessus) ou d'un nœud `Players` : on remonte les ancêtres jusqu'à
+	# retrouver le monde qui le contient.
+	var node := player.get_parent()
+	while node != null:
+		if node == present_world:
+			return Side.PRESENT
+		if node == past_world:
+			return Side.PAST
+		node = node.get_parent()
 	return Side.NONE
 
 

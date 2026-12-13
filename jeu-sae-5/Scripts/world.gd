@@ -13,7 +13,9 @@ var finished := false
 var count_finished := 0
 var cubes
 
-@onready var players: Node = $start_portal
+# Certains niveaux regroupent les joueurs dans un nœud `Players` dédié,
+# d'autres les font apparaître directement dans le portail de départ.
+@onready var players: Node = _players_container()
 @onready var player_spawner: MultiplayerSpawner = $PlayerSpawner
 
 signal add_flag(flag: String)
@@ -22,6 +24,13 @@ signal update(flag: String, added: bool)
 # Émis après l'ajout ou le retrait d'un joueur : évite de recalculer la
 # visibilité présent/passé à chaque frame dans Level._process.
 signal players_changed
+
+
+func _players_container() -> Node:
+	var dedicated := get_node_or_null("Players")
+	if dedicated != null:
+		return dedicated
+	return get_node_or_null("start_portal")
 
 
 func _enter_tree() -> void:
@@ -86,10 +95,11 @@ func _spawn_player(id: int) -> void:
 
 # Exécuté sur le serveur et sur chaque client avec le même id.
 func _create_player(id: int) -> Node:
-	var player := player_scene.instantiate()
+	var player := player_scene.instantiate() as Player
 	player.name = str(id)
 	# Autorité réseau explicite et identique sur tous les pairs.
 	player.set_multiplayer_authority(id, true)
+	player.terrain = get_node_or_null("world") as TileMapLayer
 	return player
 
 
@@ -102,10 +112,12 @@ func _remove_player(id: int) -> void:
 
 
 func _spawn_cube() -> void:
+	# Les niveaux en cours de construction peuvent ne pas encore avoir de
+	# CubeSpawner : on ne bloque pas leur chargement pour autant.
 	if cubes == null:
-		push_error("World '%s' : nœud Cubes manquant." % name)
 		return
 	var cube := CUBE_SCENE.instantiate()
+	cube.terrain = get_node_or_null("world") as TileMapLayer
 	# `cubes` est le spawn_path du CubeSpawner : l'ajout déclenche la
 	# réplication automatique vers les clients.
 	cubes.add_child(cube, true)

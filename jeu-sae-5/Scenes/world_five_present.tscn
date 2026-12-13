@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://brmvcl5nr421f" path="res://Scenes/pressure_plate.tscn" id="8_wev8g"]
 [ext_resource type="PackedScene" uid="uid://dayhfmlttheqg" path="res://Scenes/lever.tscn" id="9_v3mdp"]
 [ext_resource type="PackedScene" uid="uid://b27a58cvhkgca" path="res://Scenes/end_portal.tscn" id="10_2j2um"]
+[ext_resource type="Script" uid="uid://c24sb2ep7v6fo" path="res://Scripts/world.gd" id="11_world"]
+[ext_resource type="PackedScene" uid="uid://r82ijdqn1e16" path="res://Scenes/player_present.tscn" id="12_player"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_dw5f7"]
 distance = 98.0
@@ -190,7 +192,10 @@ terrain_set_0/terrain_0/name = "Bridge"
 terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_81y33")
 
-[node name="world_six_present" type="Node2D" unique_id=1728856099]
+[node name="world_five_present" type="Node2D" unique_id=1728856099]
+script = ExtResource("11_world")
+player_scene = ExtResource("12_player")
+next_level = 5
 
 [node name="BackgroundLayer" parent="." unique_id=815459920 instance=ExtResource("1_0knxv")]
 
@@ -209,7 +214,7 @@ tile_set = SubResource("TileSet_81y33")
 position = Vector2(9, -24)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1140353919]
-_spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
+_spawnable_scenes = PackedStringArray("uid://r82ijdqn1e16")
 spawn_path = NodePath("../Players")
 spawn_limit = 1
 
@@ -236,3 +241,10 @@ position = Vector2(1080, 1)
 
 [node name="pressure_plate2" parent="." unique_id=1918735844 instance=ExtResource("8_wev8g")]
 position = Vector2(888, 24)
+flag = "end_portal_present"
+
+[connection signal="update" from="." to="end_portal" method="on_flag_received"]
+[connection signal="respawn_prop" from="death_zone" to="." method="_on_death_zone_respawn_prop"]
+[connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
+[connection signal="released" from="pressure_plate2" to="." method="_send_remove_flag"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]
