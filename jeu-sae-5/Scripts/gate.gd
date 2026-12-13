@@ -20,11 +20,12 @@ func close_gate():
 		await animation_player.animation_finished
 	animation_player.play("close")
 
-func switch_gate(flag: String, added: bool):
+func switch_gate(flag: String, _added: bool):
 	if flag != flag_id:
 		return
-	if added:
+	if not open:
 		open_gate()
 	else:
 		close_gate()
+	open = not open
 	

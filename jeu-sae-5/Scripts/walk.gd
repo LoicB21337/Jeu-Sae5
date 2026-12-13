@@ -6,7 +6,7 @@ extends State
 func enter() -> void:
 	sprite.play("walk")
 
-func physics_update(_delta: float) -> void:
+func physics_update(delta: float) -> void:
 	if player.paused:
 		return
 
@@ -29,4 +29,4 @@ func physics_update(_delta: float) -> void:
 		return
 
 	sprite.flip_h = x_direction < 0
-	player.velocity.x = x_direction * player.SPEED
+	player.horizontal_move(delta, x_direction)
