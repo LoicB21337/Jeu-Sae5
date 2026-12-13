@@ -22,6 +22,14 @@ var _on_ice := false
 func _ready() -> void:
 	sync_position = position
 	sync_rotation = rotation
+	if terrain == null:
+		var ancestor: Node = self
+		while ancestor != null:
+			var found := ancestor.get_node_or_null("world") as TileMapLayer
+			if found != null:
+				terrain = found
+				break
+			ancestor = ancestor.get_parent()
 	if physics_material_override:
 		_material = physics_material_override.duplicate() as PhysicsMaterial
 		physics_material_override = _material
@@ -45,10 +53,13 @@ func _probe_ice() -> bool:
 	var rect := collision_shape.shape as RectangleShape2D
 	if rect == null:
 		return false
-	var half_width := rect.size.x * 0.5 - 2.0
-	var bottom := rect.size.y * 0.5 + 2.0
-	for x in [-half_width, half_width]:
-		var cell := terrain.local_to_map(terrain.to_local(to_global(Vector2(x, bottom))))
+	var half := rect.size * 0.5
+	var aabb_half := Vector2(
+		absf(cos(rotation)) * half.x + absf(sin(rotation)) * half.y,
+		absf(sin(rotation)) * half.x + absf(cos(rotation)) * half.y)
+	var probe_y := global_position.y + aabb_half.y + 2.0
+	for x in [global_position.x - aabb_half.x * 0.6, global_position.x + aabb_half.x * 0.6]:
+		var cell := terrain.local_to_map(terrain.to_local(Vector2(x, probe_y)))
 		var data := terrain.get_cell_tile_data(cell)
 		if data != null and _tile_is_ice(data):
 			return true

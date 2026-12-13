@@ -78,7 +78,7 @@ x_lenght = 6
 [node name="button" parent="." unique_id=367525675 instance=ExtResource("10_nftgm")]
 position = Vector2(137, -41)
 animation = "up"
-activation_time = 4
+activation_time = 2
 flag = "switching_platform_past"
 key = "E"
 
@@ -88,6 +88,7 @@ flag = "end_portal_past"
 
 [node name="button2" parent="." unique_id=291372837 instance=ExtResource("10_nftgm")]
 position = Vector2(1000, -56)
+activation_time = 2
 flag = "switching_platform_present"
 key = "E"
 
