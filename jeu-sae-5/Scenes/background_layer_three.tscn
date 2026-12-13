@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://bjqq4se4umyx7"]
+
+[ext_resource type="Script" uid="uid://dao4f4fm3lcxi" path="res://Scripts/background_layer.gd" id="1_040al"]
+[ext_resource type="Texture2D" uid="uid://co5l7cq2ndv2r" path="res://Assets/bg3/bg3ciel.png" id="2_klksw"]
+[ext_resource type="Texture2D" uid="uid://bppffpvm31j3w" path="res://Assets/bg3/bg3soleil.png" id="3_exoq8"]
+[ext_resource type="Texture2D" uid="uid://c6k5r5ass6ltf" path="res://Assets/bg3/bg3montagneFond.png" id="4_83cvi"]
+[ext_resource type="Texture2D" uid="uid://c5pa37u7t8oso" path="res://Assets/bg3/bg3fumee.png" id="5_62bbb"]
+[ext_resource type="Texture2D" uid="uid://4xuk5e2pgxtv" path="res://Assets/bg3/bg3volcan.png" id="6_0xrkf"]
+[ext_resource type="Texture2D" uid="uid://bqv84typ42wos" path="res://Assets/bg3/bg3solDessus.png" id="7_hpouc"]
+[ext_resource type="Texture2D" uid="uid://xrwi2evaobdd" path="res://Assets/bg3/bg3solDevantLave.png" id="8_leuaf"]
+[ext_resource type="Texture2D" uid="uid://4x61f4ts82vl" path="res://Assets/bg3/bg3solBas.png" id="9_bcxgc"]
+
+[node name="BackgroundLayer" type="CanvasLayer" unique_id=815459920]
+layer = -1
+follow_viewport_enabled = true
+script = ExtResource("1_040al")
+
+[node name="background" type="Node2D" parent="." unique_id=1920987359]
+position = Vector2(641, 236)
+
+[node name="ciel" type="Parallax2D" parent="background" unique_id=1408914207]
+scale = Vector2(0.5, 0.5)
+scroll_scale = Vector2(0, 0)
+scroll_offset = Vector2(0, 49)
+repeat_size = Vector2(512, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="background/ciel" unique_id=1985470945]
+texture = ExtResource("2_klksw")
+
+[node name="soleil" type="Parallax2D" parent="background" unique_id=1174212401]
+scale = Vector2(0.27, 0.27)
+scroll_scale = Vector2(0.1, 0.05)
+scroll_offset = Vector2(0, 35)
+
+[node name="Sprite2D" type="Sprite2D" parent="background/soleil" unique_id=933311186]
+texture = ExtResource("3_exoq8")
+
+[node name="montagnes" type="Parallax2D" parent="background" unique_id=1349980025]
+scale = Vector2(0.45, 0.45)
+scroll_scale = Vector2(0.25, 0.05)
+scroll_offset = Vector2(-99.400024, 41)
+repeat_size = Vector2(512, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/montagnes" unique_id=782568636]
+texture = ExtResource("4_83cvi")
+
+[node name="fumée" type="Parallax2D" parent="background" unique_id=414474809]
+scale = Vector2(0.35, 0.35)
+scroll_scale = Vector2(0.28, 0.05)
+scroll_offset = Vector2(-105, 40)
+repeat_size = Vector2(512, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/fumée" unique_id=1972627745]
+texture = ExtResource("5_62bbb")
+
+[node name="volcan" type="Parallax2D" parent="background" unique_id=307928556]
+scale = Vector2(0.35, 0.35)
+scroll_scale = Vector2(0.25, 0.05)
+scroll_offset = Vector2(-99.400024, 57)
+repeat_size = Vector2(512, 0)
+repeat_times = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="background/volcan" unique_id=746157523]
+texture = ExtResource("6_0xrkf")
+
+[node name="solDerriere" type="Parallax2D" parent="background" unique_id=132133375]
+scale = Vector2(0.5, 0.5)
+scroll_scale = Vector2(0.29, 0.05)
+scroll_offset = Vector2(0, 34)
+repeat_size = Vector2(512, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="background/solDerriere" unique_id=993602796]
+texture = ExtResource("7_hpouc")
+
+[node name="solDevant" type="Parallax2D" parent="background" unique_id=1715595553]
+scale = Vector2(0.5, 0.5)
+scroll_scale = Vector2(0.3, 0.05)
+scroll_offset = Vector2(0, 34.5)
+repeat_size = Vector2(512, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="background/solDevant" unique_id=672324407]
+texture = ExtResource("8_leuaf")
+
+[node name="solDevant2" type="Parallax2D" parent="background" unique_id=442206746]
+scale = Vector2(0.5, 0.5)
+scroll_scale = Vector2(0.3, 0.05)
+scroll_offset = Vector2(0, 290)
+repeat_size = Vector2(512, 0)
+repeat_times = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="background/solDevant2" unique_id=2003229838]
+texture = ExtResource("9_bcxgc")

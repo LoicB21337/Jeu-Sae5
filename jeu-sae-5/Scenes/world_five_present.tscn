@@ -197,8 +197,6 @@ visible = false
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("2_fba0k")]
 position = Vector2(131, 302)
-collision_layer = 0
-collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1207420967]
 position = Vector2(68, 70)
