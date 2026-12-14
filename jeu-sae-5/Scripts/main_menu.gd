@@ -13,7 +13,7 @@ var pending_slot: int = 0
 func _ready() -> void:
 	var ca := X509Certificate.new()
 	if ca.load("res://certs/ca.crt") == OK:
-		http.set_tls_options(TLSOptions.client(ca))
+		http.set_tls_options(TLSOptions.client(ca, "two-the-past"))
 	play.grab_focus.call_deferred()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
