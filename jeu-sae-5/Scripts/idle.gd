@@ -6,11 +6,11 @@ extends State
 func enter() -> void:
 	sprite.play("idle")
 
-func physics_update(_delta: float) -> void:
+func physics_update(delta: float) -> void:
 	if player.paused:
 		return
 
-	player.velocity.x = move_toward(player.velocity.x, 0, player.SPEED)
+	player.horizontal_move(delta, 0.0)
 
 	if not player.is_on_floor():
 		transition("Falling")

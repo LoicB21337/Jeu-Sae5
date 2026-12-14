@@ -65,9 +65,7 @@ Chaque test affiche `OK` ou `ECHEC`. Les tests travaillent dans une transaction 
 
 ## Déployer sur la VM
 
-Le script `deploy.sh` de la branche serveur exécute `services-api/schema.sql` à chaque déploiement. Il suffit de remplacer ce fichier par `schema.sql`.
-
-Si la base de la VM a été créée avec une version précédente (tables `partie`, `sessions`, `niveau_termine`, `joueur` ou `reussite`), `schema.sql` s'arrête avec un message explicite. Il faut alors lancer une fois `migrations/001_passage_v2.sql`. L'ordre à suivre est détaillé dans [`docs/utilisation_api.md`](docs/utilisation_api.md).
+Le script `deploy.sh` copie automatiquement `bdd/schema.sql`, `bdd/migrations/001_passage_v2.sql` et `bdd/donnees_reference.sql` dans le build de la VM services, puis les exécute dans cet ordre à chaque déploiement. La migration est sans effet si elle est déjà passée ; le schéma et les données de référence sont idempotents.
 
 `donnees_test.sql` ne doit jamais être exécuté sur la VM.
 

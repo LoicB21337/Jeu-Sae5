@@ -19,13 +19,19 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _on_timer_timeout() -> void:
-	if player == null or not is_instance_valid(player) or players == null:
+	if player == null or not is_instance_valid(player):
 		return
-	# Le joueur est généralement enfant de `start_portal` (spawn_path du
-	# PlayerSpawner), mais certains niveaux le placent sous un autre nœud.
-	# On utilise donc la position globale du portail, jamais sa position
-	# locale : sinon le joueur réapparaissait décalé et tombait hors de la map.
-	player.global_position = players.global_position
+	# Réapparaître à l'endroit où le joueur a été spawné : sous `start_portal`
+	# dans les anciens niveaux, sous un nœud `Players` dans les nouveaux.
+	var spawn: Node2D = players
+	var parent: Node = player.get_parent()
+	if parent is Node2D:
+		spawn = parent as Node2D
+	if spawn == null:
+		return
+	# On utilise la position globale du conteneur, jamais sa position locale :
+	# sinon le joueur réapparaissait décalé et tombait hors de la map.
+	player.global_position = spawn.global_position
 	player.velocity = Vector2.ZERO
 	player.rotation = 0.0
 	player.scale = Vector2.ONE

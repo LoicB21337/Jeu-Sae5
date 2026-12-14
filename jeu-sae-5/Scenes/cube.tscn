@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b4fqnb8sicky2"]
 
 [ext_resource type="Texture2D" uid="uid://d22773p4u85x" path="res://Assets/world_tileset.png" id="1_m6c8s"]
+[ext_resource type="Script" path="res://Scripts/cube.gd" id="2_cubegd"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_dt3qw"]
 friction = 0.7
@@ -14,19 +15,23 @@ region = Rect2(128, 32, 16, 16)
 size = Vector2(16, 16)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_m6c8s"]
-properties/0/path = NodePath(".:position")
+properties/0/path = NodePath(".:sync_position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
-properties/1/path = NodePath(".:linear_velocity")
+properties/1/path = NodePath(".:sync_linear_velocity")
 properties/1/spawn = false
 properties/1/replication_mode = 1
-properties/2/path = NodePath(".:rotation")
-properties/2/spawn = false
+properties/2/path = NodePath(".:sync_rotation")
+properties/2/spawn = true
 properties/2/replication_mode = 1
+properties/3/path = NodePath(".:sync_angular_velocity")
+properties/3/spawn = false
+properties/3/replication_mode = 1
 
 [node name="cube" type="RigidBody2D" unique_id=1613592960]
 collision_layer = 7
 physics_material_override = SubResource("PhysicsMaterial_dt3qw")
+script = ExtResource("2_cubegd")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2058033013]
 scale = Vector2(0.99999994, 0.99999994)
