@@ -1,9 +1,9 @@
 extends Node
 
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
-const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
+#const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
 # VM jeu de l'université, en HTTPS (Caddy, port 443) : pas de ":3000".
-#const LOBBY_URL := "https://10.1.136.64"
+const LOBBY_URL := "https://10.1.136.64"
 
 # Certificat de notre autorité « Two the Past CA » (tls-out/ca.crt de make-ca.sh).
 # Il doit être exporté avec le jeu : ajouter *.crt aux filtres d'export.
@@ -69,6 +69,23 @@ func _load_session() -> void:
 func _on_connected_to_server() -> void:
 	if is_logged_in():
 		register_identity.rpc_id(1, player_id, player_name)
+
+# Options TLS du lobby, préparées une seule fois.
+var _tls: TLSOptions = null
+
+
+# Options TLS pour toutes les requêtes vers le lobby : n'accepte que les
+# certificats signés par notre autorité « Two the Past CA ».
+# À appliquer sur chaque HTTPRequest : http.set_tls_options(Session.tls_options())
+func tls_options() -> TLSOptions:
+	if _tls == null:
+		var ca := X509Certificate.new()
+		if ca.load(CA_CERT_PATH) == OK:
+			_tls = TLSOptions.client(ca)
+		else:
+			push_error("Certificat %s introuvable : connexion HTTPS au lobby impossible." % CA_CERT_PATH)
+			_tls = TLSOptions.client()
+	return _tls
 
 
 func _ready() -> void:

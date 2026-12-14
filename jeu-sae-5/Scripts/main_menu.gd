@@ -15,7 +15,7 @@ var pending_slot: int = 0
 func _ready() -> void:
 	# HTTPS : n'accepte que le certificat signé par notre autorité (voir Session.tls_options).
 	http.set_tls_options(Session.tls_options())
-	_apply_focus_style()
+	play.grab_focus.call_deferred()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
