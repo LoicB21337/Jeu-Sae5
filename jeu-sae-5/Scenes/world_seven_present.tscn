@@ -245,6 +245,7 @@ x_lenght = 10
 [connection signal="update" from="." to="end_portal" method="on_flag_received"]
 [connection signal="update" from="." to="switching_platform" method="switch_platform"]
 [connection signal="update" from="." to="switching_platform2" method="switch_platform"]
+[connection signal="level_finished" from="end_portal" to="." method="_on_level_finished"]
 [connection signal="pressed" from="pressure_plate" to="." method="_send_add_flag"]
 [connection signal="released" from="pressure_plate" to="." method="_send_remove_flag"]
 [connection signal="pressed" from="pressure_plate2" to="." method="_send_add_flag"]
