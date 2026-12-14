@@ -40,6 +40,7 @@ func _ready() -> void:
 	tabs.set_tab_title(1, "Créer un compte")
 
 	http = HTTPRequest.new()
+	http.set_tls_options(Session.tls_options())
 	http.timeout = 10.0
 	add_child(http)
 	http.request_completed.connect(_on_request_completed)

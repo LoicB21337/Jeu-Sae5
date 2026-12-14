@@ -13,6 +13,8 @@ var pending_slot: int = 0
 @onready var login_button: Button = $QuickActions/login
 
 func _ready() -> void:
+	# HTTPS : n'accepte que le certificat signé par notre autorité (voir Session.tls_options).
+	http.set_tls_options(Session.tls_options())
 	_apply_focus_style()
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)

@@ -32,3 +32,4 @@ node_modules/
 
 # Journaux d'exécution (historique des salles)
 logs/
+config.env

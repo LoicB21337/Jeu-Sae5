@@ -1,7 +1,13 @@
 extends Node
 
-const LOBBY_URL := "http://10.97.0.28:3000"
-#const LOBBY_URL := "http://10.1.136.64:3000"
+# Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
+#const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
+# VM jeu de l'université, en HTTPS (Caddy, port 443) : pas de ":3000".
+const LOBBY_URL := "https://10.1.136.64"
+
+# Certificat de notre autorité « Two the Past CA » (tls-out/ca.crt de make-ca.sh).
+# Il doit être exporté avec le jeu : ajouter *.crt aux filtres d'export.
+const CA_CERT_PATH := "res://certs/ca.crt"
 
 const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 const SESSION_PATH := "user://session.cfg"
@@ -10,6 +16,23 @@ var room_code: String
 var player_name: String = ""
 var player_id: int = 0
 var last_error: String = ""
+
+# Options TLS du lobby, préparées une seule fois.
+var _tls: TLSOptions = null
+
+
+# Options TLS pour toutes les requêtes vers le lobby : n'accepte que les
+# certificats signés par notre autorité « Two the Past CA ».
+# À appliquer sur chaque HTTPRequest : http.set_tls_options(Session.tls_options())
+func tls_options() -> TLSOptions:
+	if _tls == null:
+		var ca := X509Certificate.new()
+		if ca.load(CA_CERT_PATH) == OK:
+			_tls = TLSOptions.client(ca)
+		else:
+			push_error("Certificat %s introuvable : connexion HTTPS au lobby impossible." % CA_CERT_PATH)
+			_tls = TLSOptions.client()
+	return _tls
 
 
 func is_logged_in() -> bool:
@@ -557,6 +580,7 @@ func refresh_progress() -> void:
 	_progress_busy = true
 	var url := "%s/progress?player1_id=%d&player2_id=%d" % [LOBBY_URL, ids[0], ids[1]]
 	var http := HTTPRequest.new()
+	http.set_tls_options(tls_options())
 	http.timeout = 8.0
 	add_child(http)
 	http.request_completed.connect(_on_progress_fetched.bind(http, key))
@@ -665,6 +689,7 @@ func _flush_report_queue() -> void:
 		"time_ms": int(item.get("time_ms", 0)),
 	}
 	var http := HTTPRequest.new()
+	http.set_tls_options(tls_options())
 	http.timeout = 8.0
 	add_child(http)
 	http.request_completed.connect(_on_completion_reported.bind(http, item))

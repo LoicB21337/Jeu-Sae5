@@ -217,6 +217,7 @@ func _fetch_ranking(scene_code: String) -> void:
 		return
 	_pending[scene_code] = true
 	var http := HTTPRequest.new()
+	http.set_tls_options(Session.tls_options())
 	http.timeout = 8.0
 	add_child(http)
 	http.request_completed.connect(_on_ranking_fetched.bind(http, scene_code))
