@@ -13,10 +13,11 @@ const WORLD_TABS := 3
 const LEVELS_PER_WORLD := 3
 
 # Fond affiché derrière la grille selon le monde sélectionné.
+# On instancie les scènes de fond complètes pour réutiliser tous les calques/assets.
 const WORLD_BACKGROUNDS := [
-	preload("res://Assets/background_world1.png"),
-	preload("res://Assets/background_world2.png"),
-	preload("res://Assets/bg1/bg1montagnes.png"),
+	preload("res://Scenes/background_layer_one.tscn"),
+	preload("res://Scenes/background_layer_two.tscn"),
+	preload("res://Scenes/background_layer_three.tscn"),
 ]
 
 # Onglet actuellement actif dans la barre du haut.
@@ -31,8 +32,11 @@ const CARD_BG_SELECTED := Color(0.14, 0.16, 0.26, 0.92)
 const CARD_BORDER := Color(0.78, 0.74, 0.62, 0.45)
 const CARD_BORDER_SELECTED := Color(1, 0.92, 0.65, 1)
 
-# Fond affiché derrière la grille.
-@onready var background: TextureRect = $Background
+# Conteneur du fond affiché derrière la grille.
+@onready var background: Control = $Background
+
+# Instance de fond actuellement affichée.
+var background_instance: Node = null
 
 # Les trois boutons de la barre des mondes.
 @onready var world_buttons: Array[Button] = [
@@ -170,7 +174,7 @@ func refresh() -> void:
 	if current_world < 0 or current_world >= WORLD_TABS:
 		current_world = _first_world()
 
-	background.texture = WORLD_BACKGROUNDS[mini(current_world, WORLD_BACKGROUNDS.size() - 1)]
+	_apply_world_background(current_world)
 
 	# --- Onglets des mondes ---
 	for world in range(WORLD_TABS):
@@ -299,6 +303,20 @@ func _first_world() -> int:
 		if Session.has_world(world):
 			return world
 	return 0
+
+
+# Affiche le fond complet du monde sélectionné (tous les calques/assets).
+func _apply_world_background(world: int) -> void:
+	if background_instance != null:
+		background_instance.queue_free()
+		background_instance = null
+
+	var index := mini(world, WORLD_BACKGROUNDS.size() - 1)
+	var packed: PackedScene = WORLD_BACKGROUNDS[index]
+	if packed == null:
+		return
+	background_instance = packed.instantiate()
+	background.add_child(background_instance)
 
 
 # Étape 1 : écrire le choix dans Session. Étape 2 : ouvrir level.tscn.

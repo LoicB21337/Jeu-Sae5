@@ -1,9 +1,9 @@
 extends Node
 
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
-#const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
+const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
 # VM jeu de l'université, en HTTPS (Caddy, port 443) : pas de ":3000".
-const LOBBY_URL := "https://10.1.136.64"
+#const LOBBY_URL := "https://10.1.136.64"
 
 # Certificat de notre autorité « Two the Past CA » (tls-out/ca.crt de make-ca.sh).
 # Il doit être exporté avec le jeu : ajouter *.crt aux filtres d'export.

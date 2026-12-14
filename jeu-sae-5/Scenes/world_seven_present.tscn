@@ -206,7 +206,7 @@ tile_map_data = PackedByteArray("AAD7/wgAAAAEAAEAAAD7/w8AAAAEAAEAAAD7/xAAAAAFAAE
 tile_set = SubResource("TileSet_rjpbq")
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=112519110]
-_spawnable_scenes = PackedStringArray("uid://qtnaxythxvq0")
+_spawnable_scenes = PackedStringArray("uid://r82ijdqn1e16")
 spawn_path = NodePath("../start_portal")
 spawn_limit = 1
 
