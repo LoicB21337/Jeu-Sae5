@@ -26,3 +26,5 @@ mono_crash.*.json
 
 # Server-test
 build/
+
+config.env
