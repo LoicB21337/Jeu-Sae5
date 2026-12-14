@@ -16,9 +16,7 @@ func physics_update(delta: float) -> void:
 	var x_direction := Input.get_axis("left", "right")
 	if x_direction != 0:
 		sprite.flip_h = x_direction < 0
-		player.velocity.x = x_direction * player.SPEED
-	else:
-		player.velocity.x = move_toward(player.velocity.x, 0, player.SPEED)
+	player.horizontal_move(delta, x_direction)
 
 	if player.velocity.y >= 0:
 		transition("Falling")

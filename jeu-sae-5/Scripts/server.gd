@@ -34,6 +34,16 @@ func _initialize() -> void:
 		var game: Node = load("res://Scenes/level.tscn").instantiate()
 		root.add_child(game)
 
+	# Marqueur explicite émis une fois la boucle principale démarrée, donc quand
+	# ENet peut réellement traiter les connexions. L'ancien message reste émis
+	# plus tôt pour ne pas allonger POST /rooms ; ce marqueur sert de filet de
+	# sécurité si l'orchestrateur ne voit pas l'ancien.
+	process_frame.connect(_announce_ready.bind(port), CONNECT_ONE_SHOT)
+
+
+func _announce_ready(port: int) -> void:
+	print("READY port=%d" % port)
+
 
 func _on_peer_connected(id: int) -> void:
 	players.append(id)
