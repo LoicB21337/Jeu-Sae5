@@ -127,7 +127,9 @@ func _on_death_zone_respawn_prop(prop: Node2D) -> void:
 	if not multiplayer.is_server():
 		return
 	if not prop is Player:
-		_spawn_cube()
+		# Appelé depuis un signal de physique (zone de mort) : Godot interdit d'y
+		# ajouter un corps physique. Le cube est donc créé juste après.
+		_spawn_cube.call_deferred()
 
 func _on_flag_changed(flag: String, added: bool):
 	update.emit(flag, added)

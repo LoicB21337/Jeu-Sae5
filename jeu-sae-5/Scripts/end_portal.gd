@@ -69,4 +69,6 @@ func on_flag_received(flag: String, added: bool):
 			portal_flag_count -= 1
 	if portal_flag_count >= ACTIVATION_NUMBER:
 		show()
-		hitbox.disabled = false
+		# set_deferred : le drapeau peut venir d'une plaque de pression, donc d'un
+		# signal de physique, où Godot interdit de modifier une collision.
+		hitbox.set_deferred("disabled", false)

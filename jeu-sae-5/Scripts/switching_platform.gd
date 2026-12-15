@@ -18,7 +18,9 @@ func _ready() -> void:
 	collision_shape.position = Vector2(x_lenght, y_lenght) *8
 
 func turn_to_platform() -> void:
-	collision_shape.disabled = false
+	# set_deferred : la plateforme peut changer pendant un signal de physique
+	# (plaque de pression), où Godot interdit de modifier une collision.
+	collision_shape.set_deferred("disabled", false)
 	modulate = Color("ffffffff")
 	for x in range(x_lenght):
 		for y in range(y_lenght):
@@ -26,7 +28,9 @@ func turn_to_platform() -> void:
 
 
 func turn_to_air() -> void:
-	collision_shape.disabled = true
+	# set_deferred : la plateforme peut changer pendant un signal de physique
+	# (plaque de pression), où Godot interdit de modifier une collision.
+	collision_shape.set_deferred("disabled", true)
 	modulate = Color("ffffff46")
 	for x in range(x_lenght):
 		for y in range(y_lenght):
