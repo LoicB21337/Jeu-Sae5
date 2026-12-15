@@ -1,12 +1,12 @@
 [Unit]
-Description=Orchestrateur de salles (Node.js + Godot headless)
+Description=Two the Past - orchestrateur de salles (Node.js + Godot headless)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/orchestrator
-EnvironmentFile=/home/ubuntu/orchestrator/.env
+User=__USER__
+WorkingDirectory=__HOME__/orchestrator
+EnvironmentFile=__HOME__/orchestrator/.env
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=3
