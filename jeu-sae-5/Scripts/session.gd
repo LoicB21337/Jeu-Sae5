@@ -2,12 +2,18 @@ extends Node
 
 # Adresse de l'orchestrateur (lobby) qui crée les salles et donne leur adresse.
 #const LOBBY_URL := "http://10.97.0.28:3000" # A utiliser pour le local (Multipass, sans HTTPS)
-# VM jeu de l'université, en HTTPS (Caddy, port 443) : pas de ":3000".
-const LOBBY_URL := "https://10.1.136.64"
+# VM jeu de l'université, en HTTPS (Caddy, port 443), par son nom DuckDNS
+# (two-the-past.duckdns.org -> 10.1.136.64, certificat Let's Encrypt).
+const LOBBY_URL := "https://two-the-past.duckdns.org"
+# Ancienne adresse, avec notre propre autorité « Two the Past CA » :
+#const LOBBY_URL := "https://10.1.136.64"
 
 # Certificat de notre autorité « Two the Past CA » (tls-out/ca.crt de make-ca.sh).
-# Il doit être exporté avec le jeu : ajouter *.crt aux filtres d'export.
+# Utilisé seulement si USE_OWN_CA est vrai (ancienne adresse par IP).
 const CA_CERT_PATH := "res://certs/ca.crt"
+# false : certificat Let's Encrypt (DuckDNS), reconnu par Godot sans rien ajouter.
+# true  : notre propre autorité, pour revenir à l'adresse https://10.1.136.64.
+const USE_OWN_CA := false
 
 const GameSettingsScript := preload("res://Scripts/game_settings.gd")
 const SESSION_PATH := "user://session.cfg"
@@ -21,10 +27,13 @@ var last_error: String = ""
 var _tls: TLSOptions = null
 
 
-# Options TLS pour toutes les requêtes vers le lobby : n'accepte que les
-# certificats signés par notre autorité « Two the Past CA ».
+# Options TLS pour toutes les requêtes vers le lobby.
+# Let's Encrypt : les autorités connues de Godot suffisent.
+# Notre autorité : n'accepte que les certificats signés par « Two the Past CA ».
 # À appliquer sur chaque HTTPRequest : http.set_tls_options(Session.tls_options())
 func tls_options() -> TLSOptions:
+	if _tls == null and not USE_OWN_CA:
+		_tls = TLSOptions.client()
 	if _tls == null:
 		var ca := X509Certificate.new()
 		if ca.load(CA_CERT_PATH) == OK:
