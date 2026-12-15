@@ -27,11 +27,13 @@ FROM (VALUES
 JOIN worlds w ON w.display_order = v.world_display_order
 ORDER BY v.world_display_order, v.level_number;
 
-INSERT INTO players (nickname, creation_date, last_login_date) VALUES
-    ('alice', now() - interval '20 days', now() - interval '1 day'),
-    ('bob',   now() - interval '20 days', now() - interval '1 day'),
-    ('chloe', now() - interval '12 days', now() - interval '5 days'),
-    ('david', now() - interval '3 days',  now() - interval '3 days');
+-- Le mot de passe de tous les joueurs de test est « motdepasse » ; la base
+-- n'en garde que l'empreinte bcrypt, comme l'API le fera.
+INSERT INTO players (nickname, password_hash, creation_date, last_login_date) VALUES
+    ('alice', '$2a$10$ZCU5sz0SEorAZ53cDMufa.RQzRo6REEEbodn1w7LilSRCO4nknvVG', now() - interval '20 days', now() - interval '1 day'),
+    ('bob',   '$2a$10$Uz8ItRzsI5tQIayucLClH.qawln.fEgyP25wY8qNd8.99Sff5J4ou', now() - interval '20 days', now() - interval '1 day'),
+    ('chloe', '$2a$10$74DEUbX7fOWM.V.cMrErcOK7S4Bl3yz85teFrVc9OVwRneM4xpJEO', now() - interval '12 days', now() - interval '5 days'),
+    ('david', '$2a$10$3cB6/PFsB9hTEbpQw/ptLuGic6PkY/FhbVbljh8NtHJ8y1lbTx1TW', now() - interval '3 days',  now() - interval '3 days');
 
 -- Duos : alice + bob, alice + chloe, bob + david
 INSERT INTO duos (first_player_id, second_player_id, creation_date)

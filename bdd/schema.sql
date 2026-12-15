@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Base de données du jeu coopératif temporel - SAÉ S5
 -- SGBD : PostgreSQL 16
--- Version 2 (décembre 2026)
+-- Version 2 (décembre 2026), avec les comptes : pseudo + mot de passe
 --
 -- Nommage et principes de base du cours R4.03 (normalisation) :
 --   - tables en anglais, au pluriel ; colonnes au singulier ;
@@ -49,7 +49,7 @@ END $$;
 CREATE TABLE IF NOT EXISTS players (
     player_id               BIGINT GENERATED ALWAYS AS IDENTITY,
     nickname                VARCHAR(20) NOT NULL,
-    password_hash           VARCHAR(100),
+    password_hash           VARCHAR(100) NOT NULL,
     last_login_date         TIMESTAMPTZ NOT NULL DEFAULT now(),
     creation_date           TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_by              BIGINT,
@@ -61,12 +61,37 @@ CREATE TABLE IF NOT EXISTS players (
     CONSTRAINT fk_players_last_modified_by FOREIGN KEY (last_modified_by)
         REFERENCES players (player_id) ON DELETE SET NULL,
     CONSTRAINT ck_players_nickname CHECK (char_length(nickname) >= 3 AND nickname = btrim(nickname)),
+    -- Seule une empreinte bcrypt est acceptée : un mot de passe en clair est refusé.
+    CONSTRAINT ck_players_password_hash CHECK (password_hash ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'),
     CONSTRAINT ck_players_last_login CHECK (last_login_date >= creation_date),
     CONSTRAINT ck_players_audit_dates CHECK (last_modification_date >= creation_date)
 );
 
 -- Pseudo unique sans tenir compte des majuscules : Alice et alice sont le même pseudo.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_players_nickname ON players (lower(nickname));
+
+-- Une base créée avant les comptes a un mot de passe facultatif : elle est
+-- mise à niveau ici. Les nouveaux comptes sont toujours contrôlés. Si
+-- d'anciens joueurs n'ont pas de mot de passe valide, le déploiement continue
+-- avec un avertissement ; une fois ces joueurs supprimés, la relance de
+-- schema.sql applique la règle à toute la table.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'players'::regclass
+                     AND conname = 'ck_players_password_hash') THEN
+        ALTER TABLE players ADD CONSTRAINT ck_players_password_hash
+            CHECK (password_hash ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$') NOT VALID;
+    END IF;
+
+    BEGIN
+        ALTER TABLE players VALIDATE CONSTRAINT ck_players_password_hash;
+        ALTER TABLE players ALTER COLUMN password_hash SET NOT NULL;
+    EXCEPTION
+        WHEN check_violation OR not_null_violation THEN
+            RAISE WARNING 'Des joueurs n''ont pas de mot de passe valide et ne peuvent pas se connecter : les supprimer puis relancer schema.sql';
+    END;
+END $$;
 
 
 -- Le joueur qui a le plus petit identifiant est toujours le premier :
@@ -424,11 +449,21 @@ CREATE OR REPLACE TRIGGER trg_completions_past_player
 -- Fonctions appelées par l'API
 -- ---------------------------------------------------------------------
 
--- Renvoie l'identifiant du joueur qui a ce pseudo et met à jour sa date de
--- dernière connexion ; le crée s'il n'existe pas. Les espaces au début et à
--- la fin du pseudo sont retirés. Le joueur connecté devient le joueur de la
--- requête pour les colonnes d'audit (jusqu'à la fin de la transaction).
-CREATE OR REPLACE FUNCTION connect_player(p_nickname VARCHAR)
+-- Comptes. Le mot de passe en clair n'arrive jamais dans la base : l'API
+-- calcule son empreinte bcrypt à l'inscription, et compare le mot de passe
+-- saisi à l'empreinte enregistrée à la connexion.
+--
+--   inscription : register_player(pseudo, empreinte)
+--   connexion   : get_player_credentials(pseudo), vérification par l'API,
+--                 puis connect_player(pseudo)
+
+-- Crée un compte et renvoie l'identifiant du joueur. Les espaces au début
+-- et à la fin du pseudo sont retirés. Refuse un pseudo déjà pris (même avec
+-- d'autres majuscules), un compte sans mot de passe et un mot de passe qui
+-- n'est pas une empreinte bcrypt. Ensuite, le nouveau joueur devient le
+-- joueur de la requête pour les colonnes d'audit (jusqu'à la fin de la
+-- transaction).
+CREATE OR REPLACE FUNCTION register_player(p_nickname VARCHAR, p_password_hash VARCHAR)
 RETURNS BIGINT
 LANGUAGE plpgsql
 AS $$
@@ -436,25 +471,64 @@ DECLARE
     v_nickname   VARCHAR := btrim(p_nickname);
     v_player_id  BIGINT;
 BEGIN
+    -- Personne n'est encore connecté : le compte est créé par le système
+    -- (created_by vide), même si un autre joueur a été désigné avant dans
+    -- la même transaction.
+    PERFORM set_config('app.player_id', '', true);
+
+    INSERT INTO players (nickname, password_hash)
+    VALUES (v_nickname, p_password_hash)
+    RETURNING player_id INTO v_player_id;
+
+    PERFORM set_config('app.player_id', v_player_id::TEXT, true);
+
+    RETURN v_player_id;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE EXCEPTION 'Pseudo déjà pris : %', v_nickname
+            USING ERRCODE = 'unique_violation';
+END $$;
+
+
+-- Identifiant et empreinte du mot de passe du joueur qui a ce pseudo, pour
+-- que l'API vérifie le mot de passe saisi. Aucune ligne si le pseudo
+-- n'existe pas.
+CREATE OR REPLACE FUNCTION get_player_credentials(p_nickname VARCHAR)
+RETURNS TABLE (player_id BIGINT, password_hash VARCHAR)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT p.player_id, p.password_hash
+    FROM players p
+    WHERE lower(p.nickname) = lower(btrim(p_nickname));
+$$;
+
+
+-- Connexion d'un joueur existant, une fois son mot de passe vérifié par
+-- l'API : renvoie son identifiant et met à jour sa date de dernière
+-- connexion. Ne crée jamais de compte. Le joueur connecté devient le joueur
+-- de la requête pour les colonnes d'audit (jusqu'à la fin de la transaction).
+CREATE OR REPLACE FUNCTION connect_player(p_nickname VARCHAR)
+RETURNS BIGINT
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_player_id  BIGINT;
+BEGIN
     SELECT player_id INTO v_player_id
     FROM players
-    WHERE lower(nickname) = lower(v_nickname);
+    WHERE lower(nickname) = lower(btrim(p_nickname));
 
-    IF FOUND THEN
-        PERFORM set_config('app.player_id', v_player_id::TEXT, true);
-
-        UPDATE players
-        SET last_login_date = now()
-        WHERE player_id = v_player_id;
-    ELSE
-        -- ON CONFLICT : pseudo créé au même moment par une autre connexion
-        INSERT INTO players (nickname)
-        VALUES (v_nickname)
-        ON CONFLICT ((lower(nickname))) DO UPDATE SET last_login_date = now()
-        RETURNING player_id INTO v_player_id;
-
-        PERFORM set_config('app.player_id', v_player_id::TEXT, true);
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Joueur inconnu : %', btrim(p_nickname)
+            USING ERRCODE = 'no_data_found';
     END IF;
+
+    PERFORM set_config('app.player_id', v_player_id::TEXT, true);
+
+    UPDATE players
+    SET last_login_date = now()
+    WHERE player_id = v_player_id;
 
     RETURN v_player_id;
 END $$;
@@ -542,7 +616,7 @@ END $$;
 COMMENT ON TABLE players IS 'Joueurs, reconnus par leur pseudo d''une partie à l''autre.';
 COMMENT ON COLUMN players.player_id IS 'Identifiant du joueur, attribué par la base.';
 COMMENT ON COLUMN players.nickname IS 'Pseudo du joueur, 3 à 20 caractères, sans espace au début ni à la fin. Unique sans tenir compte des majuscules.';
-COMMENT ON COLUMN players.password_hash IS 'Empreinte (hash bcrypt) du mot de passe, calculée par l''API. Vide si le joueur n''a pas de mot de passe. Le mot de passe en clair n''est jamais stocké.';
+COMMENT ON COLUMN players.password_hash IS 'Empreinte (hash bcrypt) du mot de passe, calculée par l''API. Obligatoire. Le mot de passe en clair n''est jamais stocké.';
 COMMENT ON COLUMN players.last_login_date IS 'Date de la dernière connexion, mise à jour par connect_player.';
 
 COMMENT ON TABLE duos IS 'Paires de joueurs qui jouent ensemble. La progression appartient au duo.';
@@ -600,7 +674,9 @@ COMMENT ON VIEW level_rankings_v IS 'Classement des duos sur chaque niveau, par 
 COMMENT ON VIEW duo_progress_v IS 'Progression de chaque duo et classement général.';
 COMMENT ON VIEW completion_history_v IS 'Réussites avec le joueur du passé et le joueur du présent.';
 
-COMMENT ON FUNCTION connect_player(VARCHAR) IS 'Renvoie l''identifiant du joueur (créé s''il n''existe pas) et met à jour sa dernière connexion.';
+COMMENT ON FUNCTION register_player(VARCHAR, VARCHAR) IS 'Crée un compte (pseudo + empreinte bcrypt du mot de passe) et renvoie l''identifiant du joueur.';
+COMMENT ON FUNCTION get_player_credentials(VARCHAR) IS 'Renvoie l''identifiant et l''empreinte du mot de passe d''un joueur, pour que l''API vérifie le mot de passe.';
+COMMENT ON FUNCTION connect_player(VARCHAR) IS 'Connecte un joueur existant (mot de passe déjà vérifié par l''API) : renvoie son identifiant et met à jour sa dernière connexion.';
 COMMENT ON FUNCTION get_duo(BIGINT, BIGINT) IS 'Renvoie l''identifiant du duo formé par deux joueurs, créé s''il n''existe pas.';
 COMMENT ON FUNCTION record_completion(BIGINT, VARCHAR, INTEGER, BIGINT) IS 'Enregistre une réussite et renvoie le meilleur temps du duo sur ce niveau.';
 COMMENT ON FUNCTION set_audit_columns() IS 'Remplit les colonnes d''audit à l''insertion et à la modification d''une ligne.';
