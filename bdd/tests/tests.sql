@@ -1,8 +1,7 @@
 -- =====================================================================
 -- Tests de la base : vérifie la structure (S1 à S4), les règles de
 -- nommage et les principes de base du cours R4.03 (N1 à N8) et les règles
--- de gestion RG1 et RG3 à RG16 (voir docs/conception.md). RG2, le hachage
--- du mot de passe, relève de l'API.
+-- de gestion RG1 à RG16 (voir docs/conception.md).
 --
 -- Les tests travaillent sur leurs propres données, dans une transaction
 -- annulée à la fin : la base est exactement dans le même état après.
@@ -203,6 +202,9 @@ SELECT pg_temp.verifier('N8', 'chaque colonne _flag est un VARCHAR(1) qui vaut Y
 -- Données des tests : 2 mondes, 3 niveaux, 3 joueurs
 -- ---------------------------------------------------------------------
 
+-- Empreinte bcrypt d'un mot de passe, comme l'API en calcule.
+\set mdp '$2a$10$MJqpkI5XsACRfMFhz9mBCu.Rz.HWg48yQpD.0MhSv/q1tIhjkf6Ne'
+
 INSERT INTO worlds (world_name, display_order) VALUES ('Monde A', 1), ('Monde B', 2);
 
 INSERT INTO levels (world_id, level_number, level_name, scene_code)
@@ -212,9 +214,9 @@ SELECT world_id, 2, 'A2', 'test_a2' FROM worlds WHERE display_order = 1;
 INSERT INTO levels (world_id, level_number, level_name, scene_code)
 SELECT world_id, 1, 'B1', 'test_b1' FROM worlds WHERE display_order = 2;
 
-SELECT connect_player('alice') AS alice,
-       connect_player('bob')   AS bob,
-       connect_player('chloe') AS chloe
+SELECT register_player('alice', :'mdp') AS alice,
+       register_player('bob',   :'mdp') AS bob,
+       register_player('chloe', :'mdp') AS chloe
 \gset
 
 SELECT get_duo(:alice, :bob)   AS duo_ab,
@@ -225,7 +227,7 @@ SELECT level_id AS a1 FROM levels WHERE scene_code = 'test_a1' \gset
 SELECT level_id AS a2 FROM levels WHERE scene_code = 'test_a2' \gset
 SELECT level_id AS b1 FROM levels WHERE scene_code = 'test_b1' \gset
 
--- connect_player a désigné le dernier joueur connecté comme joueur de la requête.
+-- register_player a désigné le dernier joueur inscrit comme joueur de la requête.
 SELECT set_config('app.player_id', '', true);
 
 
@@ -235,26 +237,56 @@ SELECT set_config('app.player_id', '', true);
 -- ---------------------------------------------------------------------
 
 SELECT pg_temp.verifier_refus('RG1', 'pseudo absent refusé',
-    $q$INSERT INTO players (nickname) VALUES (NULL)$q$, '23502');
+    format('INSERT INTO players (nickname, password_hash) VALUES (NULL, %L)', :'mdp'), '23502');
 
 SELECT pg_temp.verifier_refus('RG1', 'pseudo de 2 caractères refusé',
-    $q$INSERT INTO players (nickname) VALUES ('ab')$q$, '23514');
+    format('INSERT INTO players (nickname, password_hash) VALUES (''ab'', %L)', :'mdp'), '23514');
 
 SELECT pg_temp.verifier_refus('RG1', 'pseudo de 21 caractères refusé',
-    $q$INSERT INTO players (nickname) VALUES ('abcdefghijklmnopqrstu')$q$, '22001');
+    format('INSERT INTO players (nickname, password_hash) VALUES (''abcdefghijklmnopqrstu'', %L)', :'mdp'), '22001');
 
 SELECT pg_temp.verifier_refus('RG1', 'pseudo avec espaces autour refusé',
-    $q$INSERT INTO players (nickname) VALUES (' dave ')$q$, '23514');
+    format('INSERT INTO players (nickname, password_hash) VALUES ('' dave '', %L)', :'mdp'), '23514');
 
 SELECT pg_temp.verifier_refus('RG1', 'pseudo déjà pris (ALICE) refusé',
-    $q$INSERT INTO players (nickname) VALUES ('ALICE')$q$, '23505');
+    format('INSERT INTO players (nickname, password_hash) VALUES (''ALICE'', %L)', :'mdp'), '23505');
 
 SELECT pg_temp.verifier('RG1', 'connect_player(''Alice'') retrouve alice',
     connect_player('Alice') = :alice);
 
-SELECT connect_player('  david  ') AS david \gset
-SELECT pg_temp.verifier('RG1', 'connect_player crée un nouveau joueur sans les espaces',
+SELECT register_player('  david  ', :'mdp') AS david \gset
+SELECT pg_temp.verifier('RG1', 'register_player retire les espaces autour du pseudo',
     (SELECT nickname FROM players WHERE player_id = :david) = 'david');
+
+SELECT set_config('app.player_id', '', true);
+
+
+-- ---------------------------------------------------------------------
+-- RG2 : un compte, c'est un pseudo et un mot de passe. Seule l'empreinte
+--       bcrypt du mot de passe est stockée ; la connexion ne crée jamais
+--       de compte
+-- ---------------------------------------------------------------------
+
+SELECT pg_temp.verifier_refus('RG2', 'inscription avec un pseudo déjà pris (Alice) refusée',
+    format('SELECT register_player(''Alice'', %L)', :'mdp'), '23505');
+
+SELECT pg_temp.verifier_refus('RG2', 'compte sans mot de passe refusé',
+    $q$SELECT register_player('gael', NULL)$q$, '23502');
+
+SELECT pg_temp.verifier_refus('RG2', 'mot de passe en clair refusé',
+    $q$SELECT register_player('gael', 'motdepasse')$q$, '23514');
+
+SELECT pg_temp.verifier_refus('RG2', 'connexion avec un pseudo inconnu refusée',
+    $q$SELECT connect_player('inconnu')$q$, 'P0002');
+
+SELECT pg_temp.verifier('RG2', 'la connexion refusée n''a pas créé de compte',
+    NOT EXISTS (SELECT 1 FROM players WHERE nickname = 'inconnu'));
+
+SELECT pg_temp.verifier('RG2', 'get_player_credentials(''ALICE'') renvoie alice et son empreinte',
+    (SELECT player_id = :alice AND password_hash = :'mdp' FROM get_player_credentials('ALICE')));
+
+SELECT pg_temp.verifier('RG2', 'get_player_credentials ne renvoie rien pour un pseudo inconnu',
+    NOT EXISTS (SELECT 1 FROM get_player_credentials('inconnu')));
 
 SELECT set_config('app.player_id', '', true);
 
@@ -434,7 +466,7 @@ SELECT pg_temp.verifier('RG12', 'suppression de chloe : les réussites de son du
 --        ex aequo au même rang
 -- ---------------------------------------------------------------------
 
-SELECT connect_player('emma') AS emma \gset
+SELECT register_player('emma', :'mdp') AS emma \gset
 SELECT set_config('app.player_id', '', true);
 SELECT get_duo(:bob, :emma) AS duo_be \gset
 SELECT get_duo(:alice, :emma) AS duo_ae \gset
@@ -472,8 +504,8 @@ SELECT pg_temp.verifier('RG14', 'le duo qui a réussi le plus de niveaux est pre
 -- ---------------------------------------------------------------------
 
 -- franck s'est inscrit il y a 10 jours et s'est connecté il y a 2 jours.
-INSERT INTO players (nickname, creation_date, last_login_date)
-VALUES ('franck', now() - interval '10 days', now() - interval '2 days')
+INSERT INTO players (nickname, password_hash, creation_date, last_login_date)
+VALUES ('franck', :'mdp', now() - interval '10 days', now() - interval '2 days')
 RETURNING player_id AS franck \gset
 
 SELECT connect_player('franck');

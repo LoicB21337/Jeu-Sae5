@@ -20,7 +20,7 @@ Types : entier, C.C. (chaîne de caractères, longueur maximale entre parenthès
 |---|---|---|---|---|---|---|
 | id_joueur | Numéro identifiant un joueur | persistant calculé | 1 par joueur | entier | attribué par la base : numéro précédent + 1 | `players.player_id` |
 | pseudo | Nom choisi par le joueur | persistant | 1 par joueur | C.C. (20) | 3 à 20 caractères, pas d'espace autour, unique sans tenir compte des majuscules (RG1) | `players.nickname` |
-| mdp_hash | Empreinte du mot de passe | persistant calculé | 1 par joueur (facultatif) | C.C. (100) | hash bcrypt de mot_de_passe, calculé par l'API (RG2) | `players.password_hash` |
+| mdp_hash | Empreinte du mot de passe | persistant calculé | 1 par joueur | C.C. (100) | hash bcrypt de mot_de_passe, calculé par l'API ; la base refuse toute autre valeur (RG2) | `players.password_hash` |
 | date_inscription | Date de la première connexion du joueur | persistant | 1 par joueur | date + heure | date de création de la ligne (RG16) | `players.creation_date` |
 | date_derniere_connexion | Date de la dernière connexion du joueur | persistant | 1 par joueur | date + heure | mise à jour à chaque connexion, jamais avant l'inscription (RG15) | `players.last_login_date` |
 | id_duo | Numéro identifiant un duo | persistant calculé | 1 par duo | entier | attribué par la base : numéro précédent + 1 | `duos.duo_id` |
@@ -85,7 +85,7 @@ Joueurs, reconnus par leur pseudo d'une partie à l'autre.
 |---|---|---|---|---|---|
 | `player_id` | BIGINT | oui | attribuée par la base | PK | Identifiant du joueur, attribué par la base. |
 | `nickname` | VARCHAR(20) | oui |  |  | Pseudo du joueur, 3 à 20 caractères, sans espace au début ni à la fin. Unique sans tenir compte des majuscules. |
-| `password_hash` | VARCHAR(100) | non |  |  | Empreinte (hash bcrypt) du mot de passe, calculée par l'API. Vide si le joueur n'a pas de mot de passe. Le mot de passe en clair n'est jamais stocké. |
+| `password_hash` | VARCHAR(100) | oui |  |  | Empreinte (hash bcrypt) du mot de passe, calculée par l'API. Obligatoire. Le mot de passe en clair n'est jamais stocké. |
 | `last_login_date` | TIMESTAMPTZ | oui | `now()` |  | Date de la dernière connexion, mise à jour par connect_player. |
 | `creation_date` | TIMESTAMPTZ | oui | `now()` |  | Date d'inscription du joueur (colonne d'audit). |
 | `created_by` | BIGINT | non |  | FK | Joueur qui a créé la ligne, vide si c'est le système (colonne d'audit). |
@@ -100,6 +100,7 @@ Contraintes, index et triggers :
 - `ck_players_audit_dates` : `CHECK ((last_modification_date >= creation_date))`
 - `ck_players_last_login` : `CHECK ((last_login_date >= creation_date))`
 - `ck_players_nickname` : `CHECK (((char_length(nickname) >= 3) AND (nickname = btrim(nickname))))`
+- `ck_players_password_hash` : `CHECK (((password_hash) ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'))`
 - `uq_players_nickname` : index unique sur `(lower(nickname))`
 - `trg_players_audit` : trigger, exécute `set_audit_columns()`
 
@@ -260,8 +261,10 @@ Colonnes : `completion_id` (BIGINT), `completion_date` (TIMESTAMPTZ), `duo_id` (
 |---|---|---|
 | `check_level_unlocked()` | trigger | Refuse une réussite sur un niveau que le duo n'a pas encore débloqué. |
 | `check_past_player()` | trigger | Refuse une réussite dont le joueur du passé ne fait pas partie du duo. |
-| `connect_player(p_nickname VARCHAR)` | BIGINT | Renvoie l'identifiant du joueur (créé s'il n'existe pas) et met à jour sa dernière connexion. |
+| `connect_player(p_nickname VARCHAR)` | BIGINT | Connecte un joueur existant (mot de passe déjà vérifié par l'API) : renvoie son identifiant et met à jour sa dernière connexion. |
 | `get_duo(p_player_1 BIGINT, p_player_2 BIGINT)` | BIGINT | Renvoie l'identifiant du duo formé par deux joueurs, créé s'il n'existe pas. |
+| `get_player_credentials(p_nickname VARCHAR)` | TABLE(player_id BIGINT, password_hash VARCHAR) | Renvoie l'identifiant et l'empreinte du mot de passe d'un joueur, pour que l'API vérifie le mot de passe. |
 | `record_completion(p_duo_id BIGINT, p_scene_code VARCHAR, p_time_ms INTEGER, p_past_player_id BIGINT)` | INTEGER | Enregistre une réussite et renvoie le meilleur temps du duo sur ce niveau. |
+| `register_player(p_nickname VARCHAR, p_password_hash VARCHAR)` | BIGINT | Crée un compte (pseudo + empreinte bcrypt du mot de passe) et renvoie l'identifiant du joueur. |
 | `set_audit_columns()` | trigger | Remplit les colonnes d'audit à l'insertion et à la modification d'une ligne. |
 

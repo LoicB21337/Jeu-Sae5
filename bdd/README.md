@@ -9,11 +9,12 @@ Elle est installée sur la VM « services » et n'est utilisée que par l'API No
 ```
 bdd/
 ├── schema.sql                  structure de la base (MPD), relancée à chaque déploiement
+├── donnees_reference.sql       mondes et niveaux du jeu (installés sur la VM)
 ├── donnees_test.sql            jeu de données de test (local uniquement)
 ├── migrations/
 │   └── 001_passage_v2.sql      passage d'une base créée avec une version précédente
 ├── tests/
-│   └── tests.sql               65 tests : structure, règles du cours R4.03, règles de gestion
+│   └── tests.sql               72 tests : structure, règles du cours R4.03, règles de gestion
 ├── scripts/                    lancer, tester, réinitialiser, arrêter la base locale (Mac)
 ├── docker-compose.yml          PostgreSQL 16 en local
 ├── .env.example                modèle du fichier .env (mot de passe local)
@@ -25,12 +26,14 @@ bdd/
     ├── mcd.png, mcd.svg        MCD (source : mcd.mcd, Mocodo)
     ├── mld.png, mld.svg        MLD, données du métier (source : mld.dot, Graphviz)
     ├── mpd.png, mpd.svg        MPD, toutes les colonnes dont l'audit (source : mpd.dot, Graphviz)
-    └── slides/                 MCD, zooms du MCD, graphe des DF, MLD et résultat des tests en grand, pour les slides
+    └── slides/                 MCD, zooms du MCD et MLD en grand, pour les slides
 ```
 
 ## Lancer la base en local
 
 Avec pgAdmin, sans Docker : créer une base, ouvrir un PSQL Tool dessus, puis lancer `\i schema.sql` et `\i donnees_test.sql` (chemins complets).
+
+Les joueurs de test (alice, bob, chloe, david) ont tous le mot de passe `motdepasse` ; la base n'en garde que l'empreinte bcrypt.
 
 Avec Docker Desktop, sur Mac : double-cliquer sur `scripts/lancer_bdd.command`. Le script crée le fichier `.env` avec un mot de passe aléatoire, démarre PostgreSQL, applique `schema.sql` puis `donnees_test.sql`, et affiche les informations de connexion.
 

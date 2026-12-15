@@ -38,21 +38,21 @@ La conception suit la méthode ascendante du cours de conception (R2) et les rè
 | N° | Règle | Garantie par | Tests |
 |---|---|---|---|
 | RG1 | Un joueur est reconnu par son pseudo : obligatoire, 3 à 20 caractères, sans espace au début ni à la fin, unique sans tenir compte des majuscules (Alice = alice). | `NOT NULL`, `VARCHAR(20)`, `ck_players_nickname`, index unique `uq_players_nickname` sur `lower(nickname)` | 13 à 19 |
-| RG2 | Le mot de passe est facultatif. S'il existe, seule son empreinte (hash) est stockée, jamais le mot de passe en clair. | `password_hash` facultatif ; le hachage (bcrypt) est fait par l'API | - |
-| RG3 | Un duo est formé d'exactement deux joueurs différents, qui existent. | Deux clés étrangères obligatoires, `ck_duos_player_order` (premier < second implique premier ≠ second) | 20, 21 |
-| RG4 | Deux joueurs forment au plus un duo, dans quelque ordre qu'on les donne. | `ck_duos_player_order` (le plus petit identifiant est toujours le premier) et `uq_duos_players` ; `get_duo` range les deux joueurs | 22 à 24 |
-| RG5 | Un niveau appartient à un seul monde, dans lequel il a un numéro unique. Chaque niveau correspond à une scène Godot différente. Deux mondes n'ont pas la même position. | `fk_levels_world` obligatoire, `uq_levels_world_number`, `uq_levels_scene_code`, `uq_worlds_display_order` | 25 à 29 |
-| RG6 | Les niveaux se jouent dans l'ordre. Sont débloqués pour un duo : le premier niveau du jeu, et chaque niveau dont le duo a réussi le précédent. Le premier niveau d'un monde suit le dernier niveau du monde précédent. La progression appartient au duo, pas à un joueur seul. | Vue `unlocked_levels_v`, calculée à partir des réussites | 30 à 34 |
-| RG7 | Un duo ne peut réussir qu'un niveau débloqué. | Trigger `trg_completions_level_unlocked` | 35, 36 |
-| RG8 | Chaque réussite est gardée. Le meilleur temps d'un duo sur un niveau est le plus petit de ses temps. | Une ligne de `completions` par réussite ; vue `best_times_v` | 37 à 39 |
-| RG9 | Un temps est un nombre entier de millisecondes strictement positif. | `ck_completions_time` | 40, 41 |
-| RG10 | Une réussite indique qui jouait le passé et qui jouait le présent. Le joueur du passé fait partie du duo ; l'autre joueur du duo jouait le présent. | Clé étrangère `past_player_id` obligatoire ; trigger `trg_completions_past_player` ; vue `completion_history_v` | 42 à 45 |
-| RG11 | On n'enregistre une réussite que pour un niveau et un duo qui existent. | Clés étrangères ; erreurs « Niveau inconnu » et « Duo inconnu » dans `record_completion` | 46, 47 |
-| RG12 | Supprimer un joueur supprime ses duos et leurs réussites. Un niveau déjà réussi, ou un monde qui contient des niveaux, ne peut pas être supprimé. | `ON DELETE CASCADE` (players → duos → completions), `ON DELETE RESTRICT` (levels, worlds) | 48 à 51 |
-| RG13 | Chaque niveau a un classement des duos par meilleur temps. Un duo n'y apparaît qu'une fois ; deux duos ex aequo ont le même rang. | Vue `level_rankings_v` (fonction `RANK()`) | 52 à 54 |
-| RG14 | Chaque duo a une progression (niveaux réussis sur le total). Le classement général range les duos par nombre de niveaux réussis, puis par total de leurs meilleurs temps. | Vue `duo_progress_v` | 55 à 57 |
-| RG15 | La date de dernière connexion d'un joueur est mise à jour à chaque connexion et n'est jamais antérieure à son inscription. | `connect_player`, `ck_players_last_login` | 58, 59 |
-| RG16 | Traçabilité : chaque ligne garde sa date de création, le joueur qui l'a créée, la date de sa dernière modification et le joueur qui l'a faite (vide quand c'est le système). La création ne change jamais. | Colonnes d'audit et trigger `set_audit_columns()` dans chaque table | 60 à 65 |
+| RG2 | Un compte, c'est un pseudo et un mot de passe obligatoire. Seule l'empreinte bcrypt du mot de passe est stockée, jamais le mot de passe en clair. Un compte se crée à l'inscription ; la connexion n'en crée jamais. | `password_hash` `NOT NULL`, `ck_players_password_hash` (format bcrypt) ; `register_player`, `get_player_credentials`, `connect_player` (erreur « Joueur inconnu ») ; le hachage est fait par l'API | 20 à 26 |
+| RG3 | Un duo est formé d'exactement deux joueurs différents, qui existent. | Deux clés étrangères obligatoires, `ck_duos_player_order` (premier < second implique premier ≠ second) | 27, 28 |
+| RG4 | Deux joueurs forment au plus un duo, dans quelque ordre qu'on les donne. | `ck_duos_player_order` (le plus petit identifiant est toujours le premier) et `uq_duos_players` ; `get_duo` range les deux joueurs | 29 à 31 |
+| RG5 | Un niveau appartient à un seul monde, dans lequel il a un numéro unique. Chaque niveau correspond à une scène Godot différente. Deux mondes n'ont pas la même position. | `fk_levels_world` obligatoire, `uq_levels_world_number`, `uq_levels_scene_code`, `uq_worlds_display_order` | 32 à 36 |
+| RG6 | Les niveaux se jouent dans l'ordre. Sont débloqués pour un duo : le premier niveau du jeu, et chaque niveau dont le duo a réussi le précédent. Le premier niveau d'un monde suit le dernier niveau du monde précédent. La progression appartient au duo, pas à un joueur seul. | Vue `unlocked_levels_v`, calculée à partir des réussites | 37 à 41 |
+| RG7 | Un duo ne peut réussir qu'un niveau débloqué. | Trigger `trg_completions_level_unlocked` | 42, 43 |
+| RG8 | Chaque réussite est gardée. Le meilleur temps d'un duo sur un niveau est le plus petit de ses temps. | Une ligne de `completions` par réussite ; vue `best_times_v` | 44 à 46 |
+| RG9 | Un temps est un nombre entier de millisecondes strictement positif. | `ck_completions_time` | 47, 48 |
+| RG10 | Une réussite indique qui jouait le passé et qui jouait le présent. Le joueur du passé fait partie du duo ; l'autre joueur du duo jouait le présent. | Clé étrangère `past_player_id` obligatoire ; trigger `trg_completions_past_player` ; vue `completion_history_v` | 49 à 52 |
+| RG11 | On n'enregistre une réussite que pour un niveau et un duo qui existent. | Clés étrangères ; erreurs « Niveau inconnu » et « Duo inconnu » dans `record_completion` | 53, 54 |
+| RG12 | Supprimer un joueur supprime ses duos et leurs réussites. Un niveau déjà réussi, ou un monde qui contient des niveaux, ne peut pas être supprimé. | `ON DELETE CASCADE` (players → duos → completions), `ON DELETE RESTRICT` (levels, worlds) | 55 à 58 |
+| RG13 | Chaque niveau a un classement des duos par meilleur temps. Un duo n'y apparaît qu'une fois ; deux duos ex aequo ont le même rang. | Vue `level_rankings_v` (fonction `RANK()`) | 59 à 61 |
+| RG14 | Chaque duo a une progression (niveaux réussis sur le total). Le classement général range les duos par nombre de niveaux réussis, puis par total de leurs meilleurs temps. | Vue `duo_progress_v` | 62 à 64 |
+| RG15 | La date de dernière connexion d'un joueur est mise à jour à chaque connexion et n'est jamais antérieure à son inscription. | `connect_player`, `ck_players_last_login` | 65, 66 |
+| RG16 | Traçabilité : chaque ligne garde sa date de création, le joueur qui l'a créée, la date de sa dernière modification et le joueur qui l'a faite (vide quand c'est le système). La création ne change jamais. | Colonnes d'audit et trigger `set_audit_columns()` dans chaque table | 67 à 72 |
 
 Les numéros de tests renvoient à `tests/tests.sql`, qui vérifie chaque règle automatiquement. Les tests 1 à 12 vérifient la structure et les règles du cours (section 10).
 
@@ -249,13 +249,13 @@ Les colonnes d'audit `created_by` et `last_modified_by` ne sont pas indexées : 
 
 **Audit automatique.** Un seul trigger, `set_audit_columns()`, remplit les colonnes d'audit des cinq tables. L'API indique le joueur qui fait l'action avec `set_config('app.player_id', …)` au début de la transaction ; sans cette information, la base considère que c'est le système.
 
-**Fonctions appelées par l'API.** L'API appelle trois fonctions (`connect_player`, `get_duo`, `record_completion`) et lit des vues. Elle n'a pas de SQL complexe à écrire, et les valeurs sont toujours passées en paramètres (`$1`, `$2`…), ce qui protège contre l'injection SQL.
+**Fonctions appelées par l'API.** L'API appelle des fonctions pour les comptes (`register_player`, `get_player_credentials`, `connect_player`) et pour le jeu (`get_duo`, `record_completion`), et lit des vues. Elle n'a pas de SQL complexe à écrire, et les valeurs sont toujours passées en paramètres (`$1`, `$2`…), ce qui protège contre l'injection SQL.
 
-**Script ré-exécutable.** `deploy.sh` relance `schema.sql` à chaque déploiement. Le script ne crée que ce qui manque (`IF NOT EXISTS`), remplace les vues et les fonctions (`CREATE OR REPLACE`) et n'efface aucune donnée. Il s'exécute dans une transaction : en cas d'erreur, rien n'est appliqué. Un changement de structure d'une table existante passe par un script dans `migrations/`.
+**Script ré-exécutable.** `deploy.sh` relance `schema.sql` à chaque déploiement. Le script ne crée que ce qui manque (`IF NOT EXISTS`), remplace les vues et les fonctions (`CREATE OR REPLACE`) et n'efface aucune donnée. Il s'exécute dans une transaction : en cas d'erreur, rien n'est appliqué. Un changement de structure qui efface des données passe par un script dans `migrations/`. Un changement qui n'efface rien est appliqué par `schema.sql` lui-même : c'est le cas du mot de passe devenu obligatoire, ajouté sans bloquer le déploiement si d'anciens joueurs n'en ont pas.
 
 **Index.** En plus des index créés par les clés primaires et les contraintes `UNIQUE` : `ix_duos_second_player`, `ix_completions_duo_level` (réussites d'un duo sur un niveau, triées par temps : déblocage et meilleur temps), `ix_completions_level` (classement d'un niveau) et `ix_completions_past_player`.
 
-**Données sensibles.** Les mots de passe ne sont jamais stockés en clair. Le mot de passe de la base est dans un fichier `.env`, exclu du dépôt Git.
+**Données sensibles.** Les mots de passe ne sont jamais stockés en clair : l'API les hache avec bcrypt, et la base refuse toute valeur qui n'est pas une empreinte bcrypt (`ck_players_password_hash`). Le mot de passe de la base est dans un fichier `.env`, exclu du dépôt Git.
 
 ## 12. Limites connues et évolutions possibles
 
