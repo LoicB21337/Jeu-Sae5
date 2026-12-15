@@ -70,24 +70,6 @@ func _on_connected_to_server() -> void:
 	if is_logged_in():
 		register_identity.rpc_id(1, player_id, player_name)
 
-# Options TLS du lobby, préparées une seule fois.
-var _tls: TLSOptions = null
-
-
-# Options TLS pour toutes les requêtes vers le lobby : n'accepte que les
-# certificats signés par notre autorité « Two the Past CA ».
-# À appliquer sur chaque HTTPRequest : http.set_tls_options(Session.tls_options())
-func tls_options() -> TLSOptions:
-	if _tls == null:
-		var ca := X509Certificate.new()
-		if ca.load(CA_CERT_PATH) == OK:
-			_tls = TLSOptions.client(ca)
-		else:
-			push_error("Certificat %s introuvable : connexion HTTPS au lobby impossible." % CA_CERT_PATH)
-			_tls = TLSOptions.client()
-	return _tls
-
-
 func _ready() -> void:
 	_load_session()
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
