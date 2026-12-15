@@ -27,6 +27,17 @@ var last_error: String = ""
 var _tls: TLSOptions = null
 
 
+# Adresse WebSocket du serveur de jeu d'une salle.
+# - Lobby en HTTPS (VMs de l'université) : wss://<nom du lobby>/salle/<port>,
+#   relayé par Caddy vers le serveur Godot de la salle (seul le port 443 est ouvert).
+# - Lobby en HTTP (Multipass en local) : ws://<hôte>:<port>, directement.
+func game_server_url(host: String, port: int) -> String:
+	if LOBBY_URL.begins_with("https://"):
+		var lobby_host := LOBBY_URL.trim_prefix("https://").trim_suffix("/")
+		return "wss://%s/salle/%d" % [lobby_host, port]
+	return "ws://%s:%d" % [host, port]
+
+
 # Options TLS pour toutes les requêtes vers le lobby.
 # Let's Encrypt : les autorités connues de Godot suffisent.
 # Notre autorité : n'accepte que les certificats signés par « Two the Past CA ».
