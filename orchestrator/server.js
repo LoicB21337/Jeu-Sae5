@@ -6,6 +6,8 @@ const { spawn } = require('child_process');
 
 const {
   PORT = '3000',
+  // 127.0.0.1 quand un proxy HTTPS (Caddy) est devant l'orchestrateur
+  LISTEN_HOST = '0.0.0.0',
   PUBLIC_HOST = '127.0.0.1',
   GODOT_BIN = 'godot',
   GODOT_PROJECT = '/home/ubuntu/jeu-project',
@@ -100,14 +102,24 @@ function createRoom({ warm = false } = {}) {
     log(room, `salle créée, Godot pid=${proc.pid} port UDP ${port}`);
   }
 
-  readline.createInterface({ input: proc.stdout }).on('line', (line) => onGodotLine(room, line));
-  readline.createInterface({ input: proc.stderr }).on('line', (line) => log(room, `stderr: ${line}`));
+  // Dernières lignes émises par Godot : affichées s'il s'arrête de lui-même
+  room.tail = [];
+  const keep = (line) => { room.tail.push(line); if (room.tail.length > 40) room.tail.shift(); };
+  readline.createInterface({ input: proc.stdout }).on('line', (line) => { keep(line); onGodotLine(room, line); });
+  readline.createInterface({ input: proc.stderr }).on('line', (line) => { keep(line); log(room, `stderr: ${line}`); });
   proc.on('error', (err) => {
     log(room, `impossible de lancer Godot : ${err.message}`);
     closeRoom(room, 'spawn_error');
   });
-  proc.on('exit', (code, signal) => {
+  // 'close' (et non 'exit') : émis après la lecture complète de la sortie, rien n'est perdu
+  proc.on('close', (code, signal) => {
+    const abnormal = !room.closed && (signal !== null || (code !== 0 && code !== null));
     log(room, `Godot terminé (code=${code}, signal=${signal})`);
+    if (abnormal) {
+      log(room, `Godot s'est arrêté seul. Dernières lignes de sa sortie (${room.tail.length}) :`);
+      if (room.tail.length === 0) log(room, '  (aucune sortie : voir DIAGNOSTIC.md)');
+      room.tail.forEach((l) => log(room, `  | ${l}`));
+    }
     closeRoom(room, 'process_exit');
   });
 
@@ -417,8 +429,8 @@ app.post('/rooms/:code/join', (req, res) => {
   res.json(roomInfo(room));
 });
 
-const server = app.listen(num(PORT), () => {
-  console.log(`Orchestrateur sur le port ${PORT} (hôte public ${PUBLIC_HOST}, UDP ${PORT_MIN}-${PORT_MAX})`);
+const server = app.listen(num(PORT), LISTEN_HOST, () => {
+  console.log(`Orchestrateur sur ${LISTEN_HOST}:${PORT} (hôte public ${PUBLIC_HOST}, UDP ${PORT_MIN}-${PORT_MAX})`);
   ensureWarmPool();
 });
 

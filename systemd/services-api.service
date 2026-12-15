@@ -1,12 +1,12 @@
 [Unit]
-Description=API services (comptes, sessions, scores)
+Description=Two the Past - API services (joueurs, duos, réussites)
 After=network-online.target postgresql.service
 Wants=network-online.target
 
 [Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/services-api
-EnvironmentFile=/home/ubuntu/services-api/.env
+User=__USER__
+WorkingDirectory=__HOME__/services-api
+EnvironmentFile=__HOME__/services-api/.env
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=3

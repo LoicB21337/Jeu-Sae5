@@ -3,6 +3,9 @@ extends CanvasLayer
 @onready var resume: Button = $CenterContainer/VBoxContainer/resume
 
 func _ready() -> void:
+	# Dans un navigateur, « Quitter » ne peut pas fermer l'onglet : le bouton est masqué.
+	if OS.has_feature("web"):
+		get_node("CenterContainer/VBoxContainer/quit").hide()
 	visible = false
 
 

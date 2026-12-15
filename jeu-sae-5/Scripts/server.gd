@@ -11,8 +11,11 @@ func _initialize() -> void:
 	# A CHANGER !!!!
 	var port := _get_port()
 
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(port, MAX_CLIENTS)
+	# WebSocket (et non plus ENet/UDP) : seul transport possible dans un navigateur.
+	# Sur la VM, Caddy reçoit le wss:// des joueurs sur le port 443 et le relaie
+	# ici en ws:// ; le pare-feu n'ouvre pas les ports des salles à l'extérieur.
+	var peer := WebSocketMultiplayerPeer.new()
+	var err := peer.create_server(port)
 	if err != OK:
 		push_error("Impossible de démarrer le serveur sur le port %d (erreur %d)" % [port, err])
 		quit(1)
@@ -35,7 +38,7 @@ func _initialize() -> void:
 		root.add_child(game)
 
 	# Marqueur explicite émis une fois la boucle principale démarrée, donc quand
-	# ENet peut réellement traiter les connexions. L'ancien message reste émis
+	# le serveur peut réellement traiter les connexions. L'ancien message reste émis
 	# plus tôt pour ne pas allonger POST /rooms ; ce marqueur sert de filet de
 	# sécurité si l'orchestrateur ne voit pas l'ancien.
 	process_frame.connect(_announce_ready.bind(port), CONNECT_ONE_SHOT)
@@ -46,13 +49,27 @@ func _announce_ready(port: int) -> void:
 
 
 func _on_peer_connected(id: int) -> void:
+	# ENet limitait lui-même le nombre de joueurs ; WebSocket non : un pair en trop
+	# est refusé ici, sans être compté (l'orchestrateur lit les lignes ci-dessous).
+	if players.size() >= MAX_CLIENTS:
+		print("Connexion refusée : salle pleine (pair %d)" % id)
+		_refuse_peer.call_deferred(id)
+		return
 	players.append(id)
 	if session:
 		session.add_player(id)
 	print("Joueur connecté : %d (%d/%d)" % [id, players.size(), MAX_CLIENTS])
 
 
+func _refuse_peer(id: int) -> void:
+	var mp := get_multiplayer()
+	if mp.multiplayer_peer and mp.get_peers().has(id):
+		mp.multiplayer_peer.disconnect_peer(id)
+
+
 func _on_peer_disconnected(id: int) -> void:
+	if not players.has(id):
+		return  # pair refusé (salle pleine) : jamais compté
 	players.erase(id)
 	if session:
 		session.remove_player(id)

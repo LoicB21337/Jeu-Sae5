@@ -13,7 +13,10 @@ var pending_slot: int = 0
 @onready var login_button: Button = $QuickActions/login
 
 func _ready() -> void:
-	# HTTPS : n'accepte que le certificat signé par notre autorité (voir Session.tls_options).
+	# Dans un navigateur, « Quitter » ne peut pas fermer l'onglet : le bouton est masqué.
+	if OS.has_feature("web"):
+		get_node("HBoxContainer/VBoxContainer/quit").hide()
+	# HTTPS : certificat vérifié selon Session.tls_options() (Let's Encrypt ou notre autorité).
 	http.set_tls_options(Session.tls_options())
 	play.grab_focus.call_deferred()
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -141,12 +144,16 @@ func _on_room_response(result: int, response_code: int, _headers: PackedStringAr
 	Session.room_code = data["code"]
 	Session.player_slot = pending_slot
 	status.text = "Salle %s : connexion au serveur de jeu…" % data["code"]
-	_connect_enet(str(data["host"]), int(data["port"]))
+	_connect_game_server(str(data["host"]), int(data["port"]))
 
 
-func _connect_enet(host: String, port: int) -> void:
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(host, port)
+# WebSocket (et non plus ENet) : fonctionne aussi bien dans la version de bureau
+# que dans la version web, et les deux peuvent jouer ensemble.
+func _connect_game_server(host: String, port: int) -> void:
+	var url: String = Session.game_server_url(host, port)
+	var peer := WebSocketMultiplayerPeer.new()
+	var tls: TLSOptions = Session.tls_options() if url.begins_with("wss://") else null
+	var err := peer.create_client(url, tls)
 	if err != OK:
 		_fail("Impossible de créer le client (erreur %d)." % err)
 		return
