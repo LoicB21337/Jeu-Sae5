@@ -66,11 +66,13 @@ x_lenght = 5
 position = Vector2(1152, -96)
 flag_id = "switching_platform_past2"
 x_lenght = 5
+air = false
 
 [node name="switching_platform3" parent="." unique_id=1303102910 instance=ExtResource("9_ylmj0")]
 position = Vector2(1152, -80)
 flag_id = "switching_platform_past3"
 x_lenght = 5
+air = false
 
 [node name="button3" parent="." unique_id=1127888696 instance=ExtResource("7_xru1x")]
 position = Vector2(440, -216)

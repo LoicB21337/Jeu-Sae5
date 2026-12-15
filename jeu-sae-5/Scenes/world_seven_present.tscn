@@ -197,6 +197,7 @@ next_level = 7
 
 [node name="death_zone" parent="." unique_id=531814932 instance=ExtResource("1_pkrgx")]
 position = Vector2(93, 118)
+delay = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="death_zone" unique_id=1320637547]
 shape = SubResource("WorldBoundaryShape2D_ic3kq")

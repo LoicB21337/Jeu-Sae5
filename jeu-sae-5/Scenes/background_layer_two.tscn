@@ -80,7 +80,7 @@ scale = Vector2(0.19, 0.19)
 scroll_scale = Vector2(0.3, 0.05)
 scroll_offset = Vector2(-30, 74)
 repeat_size = Vector2(512, 0)
-repeat_times = 4
+repeat_times = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="background/arbresdevant" unique_id=965879250]
 texture = ExtResource("6_fo5ck")

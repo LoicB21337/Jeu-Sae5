@@ -4,9 +4,15 @@ extends Area2D
 @onready var players: Node2D = $"../start_portal"
 @onready var world: Node2D = $".."
 
+@export var delay := 0.5
+
 signal respawn_prop(prop: Node2D)
 
 var player
+
+
+func _ready() -> void:
+	timer.wait_time = delay
 
 
 func _on_body_entered(body: Node2D) -> void:
